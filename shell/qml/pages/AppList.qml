@@ -25,7 +25,7 @@ Item {
 
     function reveal() { revealSerial++ }
     function reset() { leaving = false; tappedIndex = -1 }
-    function focusSearch() { input.forceActiveFocus() }
+    function focusSearch() { input.forceActiveFocus(); Qt.inputMethod.show() }
     function launchWithTurnstile(app, index) {
         if (leaving)
             return
@@ -61,6 +61,7 @@ Item {
             font.family: Theme.fontRegular
             font.pixelSize: Theme.fontBody
             onTextChanged: list.filter = text.toLowerCase()
+            inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: !input.text.length

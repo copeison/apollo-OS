@@ -6,7 +6,8 @@ import "style"
 import "components"
 import "pages"
 
-// The shell UI (PhoneShell: "Shell" clashes with a QtWayland.Compositor type): status bar, two pages (Start | all apps, components/Pager), the app window layer and the
+// The shell UI (PhoneShell: "Shell" clashes with a QtWayland.Compositor type): status bar, two
+// pages (Start | all apps, components/Pager), the app window layer, the on-screen keyboard and the
 // navigation bar. Used by Main.qml (compositor on the phone) and Preview.qml (desktop window).
 Rectangle {
     id: shell
@@ -75,7 +76,7 @@ Rectangle {
     function addWindow(component, toplevel, xdgSurface) {
         const item = component.createObject(appLayer, { shellSurface: xdgSurface })
         item.anchors.fill = appLayer
-        toplevel.sendMaximized(Qt.size(appLayer.width, appLayer.height))
+        toplevel.sendMaximized(appLayer.size)
         windows = windows.concat([{ item: item, toplevel: toplevel }])
         item.surfaceDestroyed.connect(() => removeWindow(item))
         showWindow(windows.length - 1)
@@ -103,6 +104,7 @@ Rectangle {
     // Start: from an app the window zooms out and the tiles swing back in; from all apps the
     // pages slide back; on Start it scrolls to the top
     function showStart() {
+        Qt.inputMethod.hide()
         if (appLayer.state === "shown" || startScreen.leaving || appList.leaving) {
             appLayer.state = ""
             current = -1
@@ -135,10 +137,24 @@ Rectangle {
             appList.focusSearch()
     }
     function back() {
-        if (current >= 0)
+        if (keyboardShown)
+            Qt.inputMethod.hide()
+        else if (current >= 0)
             windows[current].toplevel.sendClose()
         else if (pager.currentIndex !== 0)
             showStart()
+    }
+
+    // ---- on-screen keyboard ----
+    // loaded, not imported: without qt6-virtualkeyboard (a desktop preview) the shell still runs
+    readonly property bool keyboardShown: keyboard.item ? keyboard.item.shown : false
+    Loader {
+        id: keyboard
+        source: "components/Keyboard.qml"
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: navBar.top
+        z: 2
     }
 
     // ---- layout ----
@@ -154,6 +170,8 @@ Rectangle {
         id: content
         anchors.top: statusBar.bottom
         anchors.bottom: navBar.top
+        // make room for the keyboard at once, so apps get one resize and not one per frame
+        anchors.bottomMargin: shell.keyboardShown ? keyboard.height : 0
         anchors.left: parent.left
         anchors.right: parent.right
 
@@ -181,7 +199,12 @@ Rectangle {
         // app windows on top of Start; zoom in when shown
         Item {
             id: appLayer
+            readonly property size size: Qt.size(width, height)
             anchors.fill: parent
+            onSizeChanged: {
+                for (const w of shell.windows)
+                    w.toplevel.sendMaximized(size)
+            }
             opacity: 0
             scale: 0.9
             visible: opacity > 0

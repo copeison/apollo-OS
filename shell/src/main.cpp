@@ -36,6 +36,8 @@ int main(int argc, char **argv)
     platform::loadFontsFrom(qmlDir + QStringLiteral("/../fonts"));
 
     QQmlApplicationEngine engine;
+    // our own QML modules, e.g. the keyboard style (QtQuick/VirtualKeyboard/Styles/ginna)
+    engine.addImportPath(qmlDir + QStringLiteral("/import"));
     QObject::connect(
         &engine, &QQmlApplicationEngine::objectCreationFailed, &app,
         [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);

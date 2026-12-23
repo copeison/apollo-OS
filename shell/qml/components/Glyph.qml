@@ -3,12 +3,13 @@ import QtQuick
 import "../style"
 import QtQuick.Shapes
 
-// Simple line glyphs drawn on a 24x24 grid (no icon assets): back, start, search, wifi, arrow.
+// Simple line glyphs drawn on a 24x24 grid (no icon assets): navigation, status and keyboard keys.
 Item {
     id: g
     property string name: "back"
     property color color: Theme.foreground
     property real stroke: 1.6
+    property bool filled: false     // fill closed paths too (shift while shifted)
     implicitWidth: 24
     implicitHeight: 24
 
@@ -19,7 +20,15 @@ Item {
         search: "M 10 3.5 A 6.5 6.5 0 1 1 9.99 3.5 M 14.8 14.8 L 20.5 20.5",
         wifi: "M 2.5 9 Q 12 0.5 21.5 9 M 6 12.5 Q 12 7 18 12.5 M 9.5 16 Q 12 13.8 14.5 16 M 12 19.5 L 12 19.6",
         wifioff: "M 2.5 9 Q 12 0.5 21.5 9 M 6 12.5 Q 12 7 18 12.5 M 9.5 16 Q 12 13.8 14.5 16 M 3 3 L 21 21",
-        plus: "M 12 4 L 12 20 M 4 12 L 20 12"
+        plus: "M 12 4 L 12 20 M 4 12 L 20 12",
+        // keyboard
+        shift: "M 12 3.5 L 3.5 12 L 8.5 12 L 8.5 19 L 15.5 19 L 15.5 12 L 20.5 12 Z",
+        capslock: "M 12 3.5 L 3.5 11 L 8.5 11 L 8.5 16 L 15.5 16 L 15.5 11 L 20.5 11 Z M 8.5 20 L 15.5 20",
+        backspace: "M 8 5 L 21 5 L 21 19 L 8 19 L 2 12 Z M 11.5 9 L 17.5 15 M 17.5 9 L 11.5 15",
+        enter: "M 20 5 L 20 13 L 5 13 M 10 8 L 5 13 L 10 18",
+        done: "M 4 12.5 L 9.5 18 L 20 6.5",
+        globe: "M 12 3 A 9 9 0 1 1 11.99 3 M 3 12 L 21 12 M 12 3 Q 5.5 12 12 21 M 12 3 Q 18.5 12 12 21",
+        hidekeyboard: "M 3 3.5 L 21 3.5 L 21 14 L 3 14 Z M 6.5 7 L 6.6 7 M 10 7 L 10.1 7 M 13.9 7 L 14 7 M 17.4 7 L 17.5 7 M 8 10.5 L 16 10.5 M 9 17.5 L 12 20.5 L 15 17.5"
     })
 
     Shape {
@@ -31,7 +40,7 @@ Item {
         ShapePath {
             strokeColor: g.color
             strokeWidth: g.stroke
-            fillColor: "transparent"
+            fillColor: g.filled ? g.color : "transparent"
             capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin
             PathSvg { path: g.paths[g.name] || "" }

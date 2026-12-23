@@ -32,6 +32,8 @@ void applyCommonDefaults()
 {
     // the status bar reads /sys (wlan0 state) through XMLHttpRequest
     setDefault("QML_XHR_ALLOW_FILE_READ", "1");
+    // the on-screen keyboard: the shell's text fields, and through text-input the apps' ones
+    setDefault("QT_IM_MODULE", "qtvirtualkeyboard");
 }
 
 QString qmlDirectory()

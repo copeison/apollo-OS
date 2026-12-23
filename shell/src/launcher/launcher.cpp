@@ -9,13 +9,14 @@ namespace ginna {
 
 namespace {
 
-// the shell's own platform settings must not leak into its clients
+// the shell's own platform settings must not leak into its clients (apps get the keyboard through
+// the text-input protocol, so not QT_IM_MODULE either)
 constexpr const char *shellOnlyVariables[] = {
     "QT_QPA_PLATFORM",         "QT_QPA_EGLFS_INTEGRATION",
     "QT_QPA_EGLFS_HIDECURSOR", "QT_QPA_EGLFS_ALWAYS_SET_MODE",
     "QT_SCALE_FACTOR",         "QT_WAYLAND_CLIENT_BUFFER_INTEGRATION",
     "QML_XHR_ALLOW_FILE_READ", "GINNA_SHELL_QML",
-    "GINNA_SHELL_SNAPSHOT",
+    "GINNA_SHELL_SNAPSHOT",    "QT_IM_MODULE",
 };
 
 QProcessEnvironment clientEnvironment(const QString &waylandDisplay)

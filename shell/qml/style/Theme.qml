@@ -21,6 +21,11 @@ QtObject {
     readonly property color chrome: "#1f1f1f"        // app bar / nav bar
     readonly property color pressed: "#33ffffff"
 
+    // on-screen keyboard: flat keys, letters lighter than function keys, accent while pressed
+    readonly property color keyboardBackground: chrome
+    readonly property color keyLetter: "#3a3a3a"
+    readonly property color keyFunction: "#2a2a2a"
+
     // type ramp
     readonly property string fontLight: "Selawik Light"
     readonly property string fontSemilight: "Selawik Semilight"
@@ -40,6 +45,9 @@ QtObject {
     readonly property int pageMargin: 12
     readonly property int tileGutter: 4
     readonly property int tileColumns: 4      // small-tile columns on Start
+    readonly property int keyboardHeight: 236  // four rows of keys at full width
+    readonly property int keyGap: 2           // space around each key face
+    readonly property int fontKey: 22
 
     // motion
     readonly property int durationFast: 150
