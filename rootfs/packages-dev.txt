@@ -1,0 +1,5 @@
+# Development-only packages, installed on the phone for building the shell natively.
+# Not part of the image (tools/fetch-packages.sh does not read this file).
+base-devel
+cmake
+ninja

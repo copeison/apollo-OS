@@ -1,0 +1,51 @@
+import QtQuick
+
+// Top status bar: radio state on the left, clock on the right.
+Rectangle {
+    id: bar
+    color: Theme.background
+    height: Theme.statusBarHeight
+
+    property bool wifiUp: false
+
+    function readFile(path) {
+        const xhr = new XMLHttpRequest()
+        xhr.open("GET", "file://" + path, false)
+        try { xhr.send() } catch (e) { return "" }
+        return xhr.responseText.trim()
+    }
+
+    Timer {
+        interval: 1000
+        running: true
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: {
+            clock.text = Qt.formatTime(new Date(), "h:mm")
+            bar.wifiUp = bar.readFile("/sys/class/net/wlan0/operstate") === "up"
+        }
+    }
+
+    Row {
+        anchors.left: parent.left
+        anchors.leftMargin: 8
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 6
+        Glyph {
+            width: 16; height: 16
+            name: bar.wifiUp ? "wifi" : "wifioff"
+            color: bar.wifiUp ? Theme.foreground : Theme.subtle
+            stroke: 2
+        }
+    }
+
+    Text {
+        id: clock
+        anchors.right: parent.right
+        anchors.rightMargin: 8
+        anchors.verticalCenter: parent.verticalCenter
+        color: Theme.foreground
+        font.family: Theme.fontRegular
+        font.pixelSize: Theme.fontCaption
+    }
+}

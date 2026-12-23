@@ -88,6 +88,13 @@ install -m755 "$ROOT/rootfs/ginna-wifi-mac/ginna-wifi-mac" "$R/usr/local/bin/"
 install -Dm644 "$ROOT/rootfs/ginna-wifi-mac/90-ginna-wifi-mac.rules" "$R/etc/udev/rules.d/90-ginna-wifi-mac.rules"
 install -Dm644 "$ROOT/rootfs/networkmanager/10-ginna.conf" "$R/etc/NetworkManager/conf.d/10-ginna.conf"
 
+# Selawik (SIL OFL 1.1, from github.com/microsoft/Selawik release 1.01, dl/selawik): the shell font
+install -d "$R/usr/share/fonts/selawik" "$R/usr/share/licenses/selawik"
+install -m644 "$ROOT"/dl/selawik/x/*.ttf "$R/usr/share/fonts/selawik/"
+install -m644 "$ROOT/dl/selawik/LICENSE.txt" "$R/usr/share/licenses/selawik/"
+# the shell service (the ginna-shell binary itself is built on the phone for now: tools/shell-deploy.sh)
+install -m644 "$ROOT/rootfs/ginna-shell/ginna-shell.service" "$R/etc/systemd/system/"
+
 # distro packages (rootfs/packages.txt): staged here, installed offline by ginna-firstboot
 "$ROOT/tools/fetch-packages.sh" "$R"
 install -m755 "$ROOT/rootfs/ginna-firstboot/ginna-firstboot" "$R/usr/local/bin/"

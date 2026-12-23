@@ -1,0 +1,41 @@
+import QtQuick
+import QtQuick.Window
+import QtWayland.Compositor
+import QtWayland.Compositor.XdgShell
+
+// The phone: ginna-shell is the Wayland compositor. One output (the panel, at scale 2), xdg-shell
+// for apps; every toplevel is shown full size in the shell's app layer.
+WaylandCompositor {
+    id: compositor
+    socketName: "wayland-0"
+
+    WaylandOutput {
+        id: output
+        sizeFollowsWindow: true
+        scaleFactor: 2
+        window: Window {
+            visible: true
+            visibility: Window.FullScreen
+            color: "black"
+            Shell {
+                id: shell
+                anchors.fill: parent
+            }
+        }
+    }
+
+    Component {
+        id: appWindow
+        AppWindow { output: output }
+    }
+
+    XdgShell {
+        onToplevelCreated: (toplevel, xdgSurface) => shell.addWindow(appWindow, toplevel, xdgSurface)
+    }
+    // apps draw no decorations of their own (and we draw none either)
+    XdgDecorationManagerV1 {
+        preferredMode: XdgToplevel.ServerSideDecoration
+    }
+
+    Component.onCompleted: launcher.waylandDisplay = socketName
+}

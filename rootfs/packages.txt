@@ -11,6 +11,13 @@ networkmanager
 wireless-regdb
 iw
 
+# shell (shell/): Qt 6 Quick + Wayland compositor; foot as a first Wayland app
+qt6-base
+qt6-declarative
+qt6-wayland
+qt6-svg
+foot
+
 # GPU test tools
 mesa-utils
 glmark2
