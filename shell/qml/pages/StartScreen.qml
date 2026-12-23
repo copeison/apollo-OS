@@ -68,6 +68,14 @@ Flickable {
         launchTimer.restart()
     }
     function reset() { leaving = false; tappedIndex = -1 }
+    function scrollToTop() { scrollAnim.to = 0; scrollAnim.restart() }
+    NumberAnimation {
+        id: scrollAnim
+        target: start
+        property: "contentY"
+        duration: Theme.durationNormal
+        easing.type: Easing.OutCubic
+    }
 
     Timer {
         id: launchTimer

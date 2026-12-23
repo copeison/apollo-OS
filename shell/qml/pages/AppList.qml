@@ -14,6 +14,32 @@ Item {
 
     property string filter: ""
 
+    // ---- motion ----
+    // reveal(): visible rows feather in from the right, top to bottom.
+    // launching: rows swing away around the left screen edge (turnstile), the tapped row last.
+    property int revealSerial: 0
+    property bool leaving: false
+    property int tappedIndex: -1
+    property var pendingApp: null
+    readonly property int stagger: 30
+
+    function reveal() { revealSerial++ }
+    function reset() { leaving = false; tappedIndex = -1 }
+    function focusSearch() { input.forceActiveFocus() }
+    function launchWithTurnstile(app, index) {
+        if (leaving)
+            return
+        tappedIndex = index
+        pendingApp = app
+        leaving = true
+        launchTimer.restart()
+    }
+    Timer {
+        id: launchTimer
+        interval: 220 + list.stagger * 8
+        onTriggered: list.launch(list.pendingApp)
+    }
+
     // search box
     Rectangle {
         id: searchBox
@@ -102,11 +128,64 @@ Item {
             readonly property bool pinned: list.pinnedIds.indexOf(appId) >= 0
             property bool menuOpen: false
 
+            required property int index
+            // rows from the top of the viewport, for staggering
+            readonly property int slot: Math.max(0, Math.min(12, Math.floor((y - view.contentY) / 56)))
+
             width: view.width
             height: match ? (menuOpen ? 104 : 56) : 0
             visible: match
             clip: true
             Behavior on height { NumberAnimation { duration: Theme.durationFast } }
+
+            transform: [
+                Translate { id: feather },
+                Rotation {
+                    id: swing
+                    origin.x: 0
+                    origin.y: row.height / 2
+                    axis { x: 0; y: 1; z: 0 }
+                }
+            ]
+            Connections {
+                target: list
+                function onRevealSerialChanged() {
+                    if (row.y + row.height < view.contentY || row.y > view.contentY + view.height)
+                        return
+                    featherIn.restart()
+                }
+            }
+            SequentialAnimation {
+                id: featherIn
+                PropertyAction { target: feather; property: "x"; value: 60 }
+                PropertyAction { target: row; property: "opacity"; value: 0 }
+                PauseAnimation { duration: row.slot * list.stagger }
+                ParallelAnimation {
+                    NumberAnimation { target: feather; property: "x"; to: 0; duration: 250; easing.type: Easing.OutCubic }
+                    NumberAnimation { target: row; property: "opacity"; to: 1; duration: 200; easing.type: Easing.OutCubic }
+                }
+            }
+            states: State {
+                name: "away"
+                when: list.leaving
+                PropertyChanges { swing.angle: -80; row.opacity: 0 }
+            }
+            transitions: [
+                Transition {
+                    from: ""; to: "away"
+                    SequentialAnimation {
+                        PauseAnimation { duration: (row.index === list.tappedIndex ? 8 : Math.min(7, row.slot)) * list.stagger }
+                        ParallelAnimation {
+                            NumberAnimation { target: swing; property: "angle"; duration: 220; easing.type: Easing.InCubic }
+                            NumberAnimation { target: row; property: "opacity"; duration: 220; easing.type: Easing.InCubic }
+                        }
+                    }
+                },
+                Transition {
+                    from: "away"; to: ""
+                    NumberAnimation { properties: "angle,opacity"; duration: 0 }
+                }
+            ]
 
             Rectangle {
                 anchors.fill: parent
@@ -155,7 +234,7 @@ Item {
                 width: parent.width; height: 56
                 onClicked: {
                     if (row.menuOpen) { row.menuOpen = false; return }
-                    list.launch({ appId: row.appId, name: row.name, exec: row.exec, icon: row.icon, terminal: row.terminal })
+                    list.launchWithTurnstile({ appId: row.appId, name: row.name, exec: row.exec, icon: row.icon, terminal: row.terminal }, row.index)
                 }
                 onPressAndHold: row.menuOpen = true
             }

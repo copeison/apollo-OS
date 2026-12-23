@@ -2,7 +2,8 @@ import QtQuick
 
 import "../style"
 
-// Top status bar: radio state on the left, clock on the right.
+// Top status bar: radio state on the left, clock on the right, both kept clear of the
+// panel's rounded corners (the middle stays free for the notch).
 Rectangle {
     id: bar
     color: Theme.background
@@ -30,7 +31,7 @@ Rectangle {
 
     Row {
         anchors.left: parent.left
-        anchors.leftMargin: 8
+        anchors.leftMargin: Theme.statusBarInset
         anchors.verticalCenter: parent.verticalCenter
         spacing: 6
         Glyph {
@@ -44,7 +45,7 @@ Rectangle {
     Text {
         id: clock
         anchors.right: parent.right
-        anchors.rightMargin: 8
+        anchors.rightMargin: Theme.statusBarInset
         anchors.verticalCenter: parent.verticalCenter
         color: Theme.foreground
         font.family: Theme.fontRegular

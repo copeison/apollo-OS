@@ -35,6 +35,7 @@ QtObject {
 
     // metrics
     readonly property int statusBarHeight: 24
+    readonly property int statusBarInset: 22    // clear of the panel's rounded corners
     readonly property int navBarHeight: 48
     readonly property int pageMargin: 12
     readonly property int tileGutter: 4

@@ -6,7 +6,7 @@ import "style"
 import "components"
 import "pages"
 
-// The shell UI (PhoneShell: "Shell" clashes with a QtWayland.Compositor type): status bar, a two-page panorama (Start | all apps), the app window layer and the
+// The shell UI (PhoneShell: "Shell" clashes with a QtWayland.Compositor type): status bar, two pages (Start | all apps, components/Pager), the app window layer and the
 // navigation bar. Used by Main.qml (compositor on the phone) and Preview.qml (desktop window).
 Rectangle {
     id: shell
@@ -100,20 +100,43 @@ Rectangle {
         windows[i].item.forceActiveFocus()
         appLayer.state = "shown"
     }
+    // Start: from an app the window zooms out and the tiles swing back in; from all apps the
+    // pages slide back; on Start it scrolls to the top
     function showStart() {
-        appLayer.state = ""
-        current = -1
-        panorama.positionViewAtIndex(0, ListView.Beginning)
-        startScreen.reset()
-        startScreen.contentY = 0
+        if (appLayer.state === "shown" || startScreen.leaving || appList.leaving) {
+            appLayer.state = ""
+            current = -1
+            pager.jumpTo(0)
+            appList.clearSearch()
+            appList.reset()
+            startScreen.contentY = 0
+            startScreen.reset()
+        } else if (pager.currentIndex !== 0) {
+            appList.clearSearch()
+            pager.goTo(0)
+        } else {
+            startScreen.scrollToTop()
+        }
+    }
+    function showAllApps(focusSearch) {
+        if (appLayer.state === "shown") {
+            appLayer.state = ""
+            current = -1
+            startScreen.reset()
+            pager.jumpTo(1)
+            appList.reset()
+        } else if (pager.currentIndex !== 1) {
+            pager.goTo(1)
+        }
+        appList.reveal()
+        if (focusSearch)
+            appList.focusSearch()
     }
     function back() {
-        if (current >= 0) {
+        if (current >= 0)
             windows[current].toplevel.sendClose()
-        } else if (panorama.currentIndex === 1) {
-            appList.clearSearch()
-            panorama.currentIndex = 0
-        }
+        else if (pager.currentIndex !== 0)
+            showStart()
     }
 
     // ---- layout ----
@@ -132,37 +155,24 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
 
-        ListView {
-            id: panorama
+        Pager {
+            id: pager
             anchors.fill: parent
-            orientation: ListView.Horizontal
-            snapMode: ListView.SnapOneItem
-            highlightRangeMode: ListView.StrictlyEnforceRange
-            highlightMoveDuration: Theme.durationNormal
-            boundsBehavior: Flickable.StopAtBounds
-            interactive: !startScreen.leaving
-            clip: true
-            model: ObjectModel {
-                StartScreen {
-                    id: startScreen
-                    width: panorama.width
-                    height: panorama.height
-                    pins: shell.pins
-                    onLaunch: (app) => shell.launch(app)
-                    onPinMenu: (pin, index) => shell.cycleSize(index)
-                    onAllApps: panorama.currentIndex = 1
-                }
-                AppList {
-                    id: appList
-                    width: panorama.width
-                    height: panorama.height
-                    pinnedIds: shell.pinnedIds
-                    onLaunch: (app) => {
-                        panorama.currentIndex = 0
-                        startScreen.launchWithTurnstile(app, -1)
-                    }
-                    onTogglePin: (appId) => shell.togglePin(appId)
-                }
+            interactive: !startScreen.leaving && !appList.leaving
+            onCurrentIndexChanged: if (currentIndex === 0) appList.clearSearch()
+
+            StartScreen {
+                id: startScreen
+                pins: shell.pins
+                onLaunch: (app) => shell.launch(app)
+                onPinMenu: (pin, index) => shell.cycleSize(index)
+                onAllApps: shell.showAllApps(false)
+            }
+            AppList {
+                id: appList
+                pinnedIds: shell.pinnedIds
+                onLaunch: (app) => shell.launch(app)
+                onTogglePin: (appId) => shell.togglePin(appId)
             }
         }
 
@@ -191,9 +201,6 @@ Rectangle {
         z: 3
         onBack: shell.back()
         onStart: shell.showStart()
-        onSearch: {
-            shell.showStart()
-            panorama.currentIndex = 1
-        }
+        onSearch: shell.showAllApps(true)
     }
 }
