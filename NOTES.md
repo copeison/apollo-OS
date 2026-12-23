@@ -65,3 +65,11 @@ hardware findings: memory map, panel, touch protocol, eMMC/GPT rules, pstore deb
   TDDI: the panel reset wipes the touch SRAM, so the touch driver is a DRM panel follower
   (panel = <&panel>) and reloads its firmware after every panel power on.
   Power key works (PM8953 PON): logind default, a short press powers off.
+- 2026-12-23: GPU renders. Offline full upgrade (packages resolved on the PC from the phone's local
+  db, pacman -Su from a cache dir) + mesa 26.3.3: freedreno FD506, OpenGL ES 3.1 / GL 3.1.
+  glmark2-es2-drm at 720x1520: build ~430 fps, texture ~390, phong 330, jellyfish 156,
+  desktop blur 89, terrain 19; no GPU faults. alarm is in the video group.
+  Power key: rootfs/ginna-powerkey (short press blanks fb0 = panel off, touch reloads on unblank;
+  long press powers off via logind).
+  Clock: no RTC time and no network time yet; set it before pacman-key (gpg rejects "future"
+  keys): date -s @$(date +%s) from the PC.
