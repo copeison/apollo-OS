@@ -48,3 +48,9 @@ hardware findings: memory map, panel, touch protocol, eMMC/GPT rules, pstore deb
   CPR speed_bin 6 / fusing rev 2.
   Open: apcs-cci-pll fails to lock (WARN; CCI stays at boot clock); PSCI OSI/PC mode refused by
   firmware so cpuidle domains fail (-95); zap@81800000 reservation fails; "Kernel image misaligned".
+- 2026-12-23: touch works on Linux. New driver kernel/drivers/input/touchscreen/chipone_icnl9911.c
+  (module; firmware /usr/lib/firmware/chipone/chipone-tianma-ICNL9911C-0288-0000-ginna.bin, from
+  wp10eold/blobs, not in git): SRAM upload + CRC at probe, firmware id 9954 version 0288, ~120 Hz
+  frames, multitouch. DT: spi_7 with CS as GPIO 136, reset GPIO 64, IRQ GPIO 65 falling.
+  CCI clock spam ("apcs-cci-clk-src: RCG did not update") fixed by picking the msm8953-mainline
+  alpha-pll fixes (stromer common determine_rate, huayra VCO clamping).
