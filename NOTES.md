@@ -64,4 +64,4 @@ hardware findings: memory map, panel, touch protocol, eMMC/GPT rules, pstore deb
   qcom/msm8953/motorola/ginna/a506_zap.* (stock blobs, not in git). GPU init OK; no Mesa yet.
   TDDI: the panel reset wipes the touch SRAM, so the touch driver is a DRM panel follower
   (panel = <&panel>) and reloads its firmware after every panel power on.
-  Note: a short press of the power key powers off (logind default).
+  Power key works (PM8953 PON): logind default, a short press powers off.
