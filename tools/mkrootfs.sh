@@ -21,6 +21,10 @@ bsdtar -xpf "$TAR" -C "$R"
 # our kernel (the Arch linux-aarch64 package stays installed but unused; remove it on the phone later)
 cp -a "$ROOT/out/modules/lib/modules/$KREL" "$R/usr/lib/modules/"
 
+# touch firmware (Motorola vendor blob, kept outside git): loaded into the ICNL9911C at every boot
+TOUCH_FW="${TOUCH_FW:-$HOME/Documents/wp10eold/blobs/touch/chipone-tianma-ICNL9911C-0288-0000-ginna.bin}"
+install -Dm644 "$TOUCH_FW" "$R/usr/lib/firmware/chipone/chipone-tianma-ICNL9911C-0288-0000-ginna.bin"
+
 echo ginna > "$R/etc/hostname"
 cat > "$R/etc/fstab" <<EOF
 /dev/dm-0  /  ext4  rw,noatime,x-systemd.growfs  0 1
