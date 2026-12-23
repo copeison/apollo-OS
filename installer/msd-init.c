@@ -124,7 +124,7 @@ void _start_c(long *sp)
 	put(G "/strings/0x409/product", "ginna userdata+super");
 	put(G "/strings/0x409/serialnumber", "ginna-msd");
 	mkdir(G "/functions/mass_storage.0");
-	put(MSD "/stall", "1");
+	put(MSD "/stall", "0");   /* DWC3 mishandles bulk stalls: the PC then waits 30 s and resets */
 	if (!partname_is("/sys/block/mmcblk0/mmcblk0p61/uevent", "userdata")) {
 		say("ERROR: mmcblk0p61 is not userdata, refusing to export\n"); goto hang;
 	}
