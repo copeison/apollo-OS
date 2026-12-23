@@ -1,4 +1,8 @@
 import QtQuick
+import Ginna.Shell
+
+import "../style"
+import "../components"
 
 // Start: pinned tiles packed into a grid of small units (Theme.tileColumns wide), scrolling
 // vertically. Launching plays the turnstile: tiles swing away around the left screen edge, the
@@ -89,7 +93,7 @@ Flickable {
                 required property var modelData
                 required property int index
                 readonly property var cell: start.cells[index] || { col: 0, row: 0, w: 2, h: 2 }
-                readonly property var app: apps.get(modelData.appId)
+                readonly property var app: AppModel.get(modelData.appId)
 
                 x: cell.col * start.step
                 y: cell.row * start.step

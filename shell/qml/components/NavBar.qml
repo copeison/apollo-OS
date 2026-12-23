@@ -1,5 +1,7 @@
 import QtQuick
 
+import "../style"
+
 // Bottom navigation bar: back, start, search.
 Rectangle {
     id: nav

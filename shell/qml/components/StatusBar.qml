@@ -1,5 +1,7 @@
 import QtQuick
 
+import "../style"
+
 // Top status bar: radio state on the left, clock on the right.
 Rectangle {
     id: bar

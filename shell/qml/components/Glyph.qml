@@ -1,4 +1,6 @@
 import QtQuick
+
+import "../style"
 import QtQuick.Shapes
 
 // Simple line glyphs drawn on a 24x24 grid (no icon assets): back, start, search, wifi, arrow.

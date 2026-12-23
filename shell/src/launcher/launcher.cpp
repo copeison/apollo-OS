@@ -1,0 +1,66 @@
+// SPDX-License-Identifier: GPL-2.0-only
+#include "launcher/launcher.h"
+
+#include <QDir>
+#include <QProcess>
+#include <QProcessEnvironment>
+
+namespace ginna {
+
+namespace {
+
+// the shell's own platform settings must not leak into its clients
+constexpr const char *shellOnlyVariables[] = {
+    "QT_QPA_PLATFORM",         "QT_QPA_EGLFS_INTEGRATION",
+    "QT_QPA_EGLFS_HIDECURSOR", "QT_QPA_EGLFS_ALWAYS_SET_MODE",
+    "QT_SCALE_FACTOR",         "QT_WAYLAND_CLIENT_BUFFER_INTEGRATION",
+    "QML_XHR_ALLOW_FILE_READ", "GINNA_SHELL_QML",
+    "GINNA_SHELL_SNAPSHOT",
+};
+
+QProcessEnvironment clientEnvironment(const QString &waylandDisplay)
+{
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    for (const char *name : shellOnlyVariables)
+        env.remove(QLatin1String(name));
+    if (!waylandDisplay.isEmpty())
+        env.insert(QStringLiteral("WAYLAND_DISPLAY"), waylandDisplay);
+    env.insert(QStringLiteral("XDG_SESSION_TYPE"), QStringLiteral("wayland"));
+    env.insert(QStringLiteral("QT_QPA_PLATFORM"), QStringLiteral("wayland"));
+    env.insert(QStringLiteral("GDK_BACKEND"), QStringLiteral("wayland"));
+    return env;
+}
+
+} // namespace
+
+Launcher::Launcher(QObject *parent) : QObject(parent) {}
+
+void Launcher::setWaylandDisplay(const QString &display)
+{
+    if (display == m_waylandDisplay)
+        return;
+    m_waylandDisplay = display;
+    emit waylandDisplayChanged();
+}
+
+bool Launcher::launch(const QString &exec, bool terminal)
+{
+    const QString command =
+        (terminal ? QStringLiteral("exec foot ") : QStringLiteral("exec ")) + exec;
+
+    QProcess process;
+    process.setProcessEnvironment(clientEnvironment(m_waylandDisplay));
+    process.setProgram(QStringLiteral("/bin/sh"));
+    process.setArguments({QStringLiteral("-c"), command});
+    process.setWorkingDirectory(QDir::homePath());
+
+    qint64 pid = 0;
+    const bool ok = process.startDetached(&pid);
+    if (ok)
+        qInfo("launched %s (pid %lld)", qPrintable(exec), pid);
+    else
+        qWarning("failed to launch %s", qPrintable(exec));
+    return ok;
+}
+
+} // namespace ginna

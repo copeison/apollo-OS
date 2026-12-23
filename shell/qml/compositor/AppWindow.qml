@@ -5,5 +5,4 @@ import QtWayland.Compositor
 ShellSurfaceItem {
     autoCreatePopupItems: true
     touchEventsEnabled: true
-    sizeFollowsSurface: false
 }

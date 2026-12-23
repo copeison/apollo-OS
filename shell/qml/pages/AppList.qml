@@ -1,4 +1,8 @@
 import QtQuick
+import Ginna.Shell
+
+import "../style"
+import "../components"
 
 // All apps: alphabetical list with letter group headers and a search box on top.
 // Tap launches, press-and-hold offers pin/unpin.
@@ -57,7 +61,7 @@ Item {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         clip: true
-        model: apps
+        model: AppModel
         boundsBehavior: Flickable.DragOverBounds
 
         section.property: "name"

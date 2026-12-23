@@ -1,7 +1,12 @@
 import QtQuick
 import QtCore
+import Ginna.Shell
 
-// The shell UI: status bar, a two-page panorama (Start | all apps), the app window layer and the
+import "style"
+import "components"
+import "pages"
+
+// The shell UI (PhoneShell: "Shell" clashes with a QtWayland.Compositor type): status bar, a two-page panorama (Start | all apps), the app window layer and the
 // navigation bar. Used by Main.qml (compositor on the phone) and Preview.qml (desktop window).
 Rectangle {
     id: shell
@@ -39,17 +44,14 @@ Rectangle {
         if (!pins.length) {
             // first run: pin the first few apps
             const p = []
-            for (let i = 0; i < Math.min(apps.count, 6); i++) {
-                const app = apps.get(appIdAt(i))
+            for (let i = 0; i < Math.min(AppModel.count, 6); i++) {
+                const app = AppModel.get(AppModel.idAt(i))
                 if (app.appId) p.push({ appId: app.appId, size: i === 0 ? "wide" : "medium" })
             }
             pins = p
             savePins()
         }
     }
-    // model index -> desktop id (AppModel exposes get(id); walk the list via a hidden Repeater)
-    Repeater { id: idProbe; model: apps; delegate: Item { required property string appId } }
-    function appIdAt(i) { const it = idProbe.itemAt(i); return it ? it.appId : "" }
 
     // ---- app windows ----
     property var windows: []                // [{ item, toplevel }]
@@ -59,13 +61,13 @@ Rectangle {
     function launch(app) {
         if (!app || !app.exec)
             return
-        launcher.launch(app.exec, app.terminal)
+        Launcher.launch(app.exec, app.terminal)
         launchTimeout.restart()
     }
     Timer {
         // no window appeared: bring Start back
         id: launchTimeout
-        interval: previewMode ? 800 : 8000
+        interval: Session.previewMode ? 800 : 8000
         onTriggered: if (!shell.appShown) shell.showStart()
     }
 

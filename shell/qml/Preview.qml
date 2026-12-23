@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Window
+import Ginna.Shell
 
 // Desktop preview: the shell UI in a phone-sized window, without the compositor.
 Window {
@@ -8,12 +9,12 @@ Window {
     visible: true
     color: "black"
     title: "ginna-shell preview"
-    Shell { id: shell; anchors.fill: parent }
+    PhoneShell { id: shell; anchors.fill: parent }
 
     // GINNA_SHELL_SNAPSHOT=file.png: save the window after start-up and quit
     Timer {
-        running: snapshotPath !== ""
+        running: Session.snapshotPath !== ""
         interval: 1500
-        onTriggered: shell.grabToImage(r => { r.saveToFile(snapshotPath); Qt.quit() })
+        onTriggered: shell.grabToImage(r => { r.saveToFile(Session.snapshotPath); Qt.quit() })
     }
 }

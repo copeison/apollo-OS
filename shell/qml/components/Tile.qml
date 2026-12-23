@@ -1,5 +1,7 @@
 import QtQuick
 
+import "../style"
+
 // A Start tile: accent square with the app icon (or its initial) and, from medium size up,
 // the name in the bottom-left corner. Tilts towards the touch point while pressed.
 Item {
