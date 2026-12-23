@@ -1,0 +1,10 @@
+/dts-v1/;
+
+/* Minimal DTBO entry: matches stock ginna (board-id variant a000) but patches nothing. */
+/ {
+	model = "ginna";
+	qcom,msm-id = <0x15d 0x0>;
+	qcom,board-id = <0x4d 0xa000 0x4e 0xa000>;
+
+	__fixups__ {};
+};
