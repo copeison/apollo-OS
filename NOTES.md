@@ -23,3 +23,10 @@ hardware findings: memory map, panel, touch protocol, eMMC/GPT rules, pstore deb
 - 2026-12-22: project started. Kernel 28.9 MB uncompressed (defconfig minus other SoC platforms),
   below the stock 39.6 MB, because LK relocates the DTB/ramdisk for arm64 kernels with unknown headroom.
   Framebuffer = LK continuous splash 0x90001000 r8g8b8 (same as upstream sdm632-motorola-ocean).
+- 2026-12-23: first direct boot. LK runs our kernel, but:
+  - it ignores a DTB appended to Image.gz and boots the boot partition's stock DTB + the Motorola DTBO
+    overlay instead (log: "Machine model: ginna", androidboot.dtb_idx=0 dtbo_idx=1);
+  - it rewrites console= to console=null.
+  Fixes: header v2 boot image with our DTB in the dtb section (offset 0x01f00000, like stock), and
+  CONFIG_CMDLINE_FORCE. Debug log via OrangeFox: adb pull /sys/fs/pstore (console-ramoops; our lines
+  have no ",cpu" in the timestamp).

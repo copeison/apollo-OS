@@ -1,7 +1,8 @@
 #!/bin/sh
-# Build out/boot.img for the stock Motorola LK: Android boot image header v1, Image.gz with the
-# ginna DTB appended (LK picks it by qcom,msm-id <349 0> / qcom,board-id <8 3>), 1-byte dummy ramdisk,
-# same layout as the edk2 images LK already accepted.
+# Build out/boot.img for the stock Motorola LK: Android boot image header v2 like the stock ones,
+# Image.gz + the ginna DTB in the header's dtb section (LK ignores an appended DTB and falls back to
+# the boot partition's stock one), 1-byte dummy ramdisk. The kernel command line is forced in the
+# kernel config (LK rewrites the header one), so CMDLINE here is informational.
 #   tools/mkboot.sh                 kernel already built in out/kernel
 #   CMDLINE="..." tools/mkboot.sh   override the command line
 #   RAMDISK=file OUTNAME=x.img tools/mkboot.sh   use a real initramfs / another output name
@@ -12,14 +13,14 @@ OUT="$ROOT/out"
 
 : "${CMDLINE:=console=tty0 root=/dev/mmcblk0p61 rootfstype=ext4 rootwait rw loglevel=7 clk_ignore_unused pd_ignore_unused deferred_probe_timeout=30}"
 
-cat "$K/Image.gz" "$K/dts/qcom/sdm632-motorola-ginna.dtb" > "$OUT/Image.gz-dtb"
 if [ -z "$RAMDISK" ]; then
 	RAMDISK="$OUT/ramdisk.dummy"
 	printf '\0' > "$RAMDISK"
 fi
 : "${OUTNAME:=boot.img}"
-mkbootimg --header_version 1 \
-	--kernel "$OUT/Image.gz-dtb" --ramdisk "$RAMDISK" \
+mkbootimg --header_version 2 \
+	--kernel "$K/Image.gz" --ramdisk "$RAMDISK" \
+	--dtb "$K/dts/qcom/sdm632-motorola-ginna.dtb" --dtb_offset 0x01f00000 \
 	--base 0x80000000 --kernel_offset 0x00008000 --ramdisk_offset 0x01000000 \
 	--tags_offset 0x00000100 --pagesize 2048 \
 	--os_version 11.0.0 --os_patch_level 2021-09 \
