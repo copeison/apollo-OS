@@ -7,7 +7,17 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(Qt6 6.5 REQUIRED COMPONENTS Gui Qml Quick)
 qt_standard_project_setup(REQUIRES 6.5)
 
-qt_add_executable(ginna-shell src/main.cpp)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(WAYLAND_SERVER REQUIRED IMPORTED_TARGET wayland-server)
+
+qt_add_executable(ginna-shell
+    src/main.cpp
+    # raises two global versions Qt advertises too low; wl_global_create must be in the
+    # dynamic symbol table to take the place of libwayland-server's
+    src/compositor/globalversions.cpp
+)
+target_link_libraries(ginna-shell PRIVATE PkgConfig::WAYLAND_SERVER ${CMAKE_DL_LIBS})
+target_link_options(ginna-shell PRIVATE "LINKER:--export-dynamic-symbol=wl_global_create")
 
 # C++ types for the QML (import Ginna.Shell). The QML itself is installed as files and loaded
 # at run time (qml/), so it is not part of this module.
