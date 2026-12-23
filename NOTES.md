@@ -54,3 +54,14 @@ hardware findings: memory map, panel, touch protocol, eMMC/GPT rules, pstore deb
   frames, multitouch. DT: spi_7 with CS as GPIO 136, reset GPIO 64, IRQ GPIO 65 falling.
   CCI clock spam ("apcs-cci-clk-src: RCG did not update") fixed by picking the msm8953-mainline
   alpha-pll fixes (stromer common determine_rate, huayra VCO clamping).
+- 2026-12-23: display + GPU on MSM DRM. New panel driver
+  kernel/drivers/gpu/drm/panel/panel-motorola-ginna-tianma.c (stock panel node
+  mdss_dsi_mot_tianma_620_hd_vid_v0; on/off sequences decoded with tools/dsi-cmds.py), DCS backlight
+  /sys/class/backlight/1a94000.dsi.0 (0-4095). msm + panel are modules; simpledrm shows the splash
+  until msm takes over. LCDB VSP/VSN via a dummy regulator (LK leaves it on).
+  Adreno 506: zap region moved to 0x95000000 (msm8953-mainline 958f00302; 0x81800000 is already
+  reserved at boot), firmware /usr/lib/firmware/qcom/{a530_pm4,a530_pfp}.fw and
+  qcom/msm8953/motorola/ginna/a506_zap.* (stock blobs, not in git). GPU init OK; no Mesa yet.
+  TDDI: the panel reset wipes the touch SRAM, so the touch driver is a DRM panel follower
+  (panel = <&panel>) and reloads its firmware after every panel power on.
+  Note: a short press of the power key powers off (logind default).
