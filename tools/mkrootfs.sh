@@ -25,6 +25,15 @@ cp -a "$ROOT/out/modules/lib/modules/$KREL" "$R/usr/lib/modules/"
 TOUCH_FW="${TOUCH_FW:-$HOME/Documents/wp10eold/blobs/touch/chipone-tianma-ICNL9911C-0288-0000-ginna.bin}"
 install -Dm644 "$TOUCH_FW" "$R/usr/lib/firmware/chipone/chipone-tianma-ICNL9911C-0288-0000-ginna.bin"
 
+# Adreno 506: signed zap shader (device specific) and the a530 CP microcode, from the stock firmware
+GPU_FW="${GPU_FW:-$HOME/Documents/wp10eold/blobs/firmware}"
+for f in a506_zap.mdt a506_zap.b00 a506_zap.b01 a506_zap.b02; do
+	install -Dm644 "$GPU_FW/$f" "$R/usr/lib/firmware/qcom/msm8953/motorola/ginna/$f"
+done
+for f in a530_pm4.fw a530_pfp.fw; do
+	install -Dm644 "$GPU_FW/$f" "$R/usr/lib/firmware/qcom/$f"
+done
+
 echo ginna > "$R/etc/hostname"
 cat > "$R/etc/fstab" <<EOF
 /dev/dm-0  /  ext4  rw,noatime,x-systemd.growfs  0 1
