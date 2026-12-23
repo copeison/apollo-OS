@@ -13,7 +13,7 @@ OUT="$ROOT/out"
 
 # Informational only: the kernel uses its built-in CONFIG_CMDLINE (CONFIG_CMDLINE_FORCE),
 # because LK rewrites the boot image's cmdline.
-: "${CMDLINE:=console=tty0 dm-mod.waitfor=/dev/mmcblk0p60,/dev/mmcblk0p61 dm-mod.create=\"ginnaroot,,,rw,0 19005440 linear /dev/mmcblk0p60 0,19005440 40722399 linear /dev/mmcblk0p61 0\" root=/dev/dm-0 rootfstype=ext4 rootwait rw loglevel=7 clk_ignore_unused pd_ignore_unused deferred_probe_timeout=30}"
+: "${CMDLINE:=console=tty0 dm-mod.waitfor=PARTUUID=6ec717c6-33c3-1dba-b181-ceaceb2632e6,PARTUUID=16f216c9-8796-cabd-0329-95a0166e0561 dm-mod.create=\"ginnaroot,,,rw,0 19005440 linear PARTUUID=6ec717c6-33c3-1dba-b181-ceaceb2632e6 0,19005440 40722399 linear PARTUUID=16f216c9-8796-cabd-0329-95a0166e0561 0\" root=/dev/dm-0 rootfstype=ext4 rootwait rw loglevel=7 clk_ignore_unused pd_ignore_unused deferred_probe_timeout=30}"
 
 if [ -z "$RAMDISK" ]; then
 	RAMDISK="$OUT/ramdisk.dummy"
