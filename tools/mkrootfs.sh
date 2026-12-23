@@ -46,6 +46,17 @@ EOF
 ln -sf /etc/systemd/system/ginna-usb-gadget.service "$R/etc/systemd/system/sysinit.target.wants/ginna-usb-gadget.service"
 mkdir -p "$R/etc/systemd/system/getty.target.wants"
 ln -sf /usr/lib/systemd/system/serial-getty@.service "$R/etc/systemd/system/getty.target.wants/serial-getty@ttyGS0.service"
+# ttyGS0 only exists once the gadget script has run
+mkdir -p "$R/etc/systemd/system/serial-getty@ttyGS0.service.d"
+cat > "$R/etc/systemd/system/serial-getty@ttyGS0.service.d/gadget.conf" <<EOF
+[Unit]
+Wants=ginna-usb-gadget.service
+After=ginna-usb-gadget.service
+EOF
+
+# SSH host keys made here (sshdgenkeys.service then has nothing to do): generating RSA keys on
+# the phone at first boot is slow, and sshd waits for it
+ssh-keygen -q -A -f "$R"
 
 cat > "$R/etc/systemd/network/usb0.network" <<EOF
 [Match]
