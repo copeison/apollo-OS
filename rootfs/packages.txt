@@ -11,13 +11,15 @@ networkmanager
 wireless-regdb
 iw
 
-# shell (shell/): Qt 6 Quick + Wayland compositor, Qt Virtual Keyboard; foot as a first Wayland app
+# shell (shell/): Qt 6 Quick + Wayland compositor, Qt Virtual Keyboard;
+# foot as a first Wayland app, Cascadia Code as the monospace font
 qt6-base
 qt6-declarative
 qt6-wayland
 qt6-svg
 qt6-virtualkeyboard
 foot
+ttf-cascadia-code
 
 # GPU test tools
 mesa-utils
