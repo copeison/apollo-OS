@@ -1,0 +1,2 @@
+# factory MAC for the WCNSS Wi-Fi interface (see /usr/local/bin/ginna-wifi-mac)
+ACTION=="add", SUBSYSTEM=="net", DRIVERS=="wcn36xx", RUN+="/usr/local/bin/ginna-wifi-mac %k"

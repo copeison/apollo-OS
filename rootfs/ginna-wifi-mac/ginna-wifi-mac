@@ -1,0 +1,17 @@
+#!/bin/sh
+# ginna-wifi-mac IFACE: give the wcn36xx interface the phone's factory MAC address.
+# wcn36xx only takes a MAC from the DT (local-mac-address), which we don't have, so the interface
+# comes up as 00:00:00:00:00:00 and cannot be brought up. Motorola's LK passes the factory address
+# as androidboot.wifimacaddr in its bootargs; our kernel uses its own command line, but LK's stays
+# in /chosen/bootargs. Fallback: a stable locally administered address from the machine id.
+IFACE="$1"
+[ -n "$IFACE" ] || exit 1
+
+MAC=$(tr '\0 ' '\n\n' < /proc/device-tree/chosen/bootargs 2>/dev/null |
+	sed -n 's/^androidboot\.wifimacaddr=//p' | head -n1)
+if ! echo "$MAC" | grep -qE '^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$'; then
+	H=$(sha256sum /etc/machine-id | cut -c1-10)
+	MAC=$(echo "02$H" | sed -E 's/(..)/\1:/g; s/:$//')
+fi
+
+ip link set dev "$IFACE" address "$MAC"
