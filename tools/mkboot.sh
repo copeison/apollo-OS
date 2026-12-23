@@ -11,7 +11,9 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 K="$ROOT/out/kernel/arch/arm64/boot"
 OUT="$ROOT/out"
 
-: "${CMDLINE:=console=tty0 root=/dev/mmcblk0p61 rootfstype=ext4 rootwait rw loglevel=7 clk_ignore_unused pd_ignore_unused deferred_probe_timeout=30}"
+# Informational only: the kernel uses its built-in CONFIG_CMDLINE (CONFIG_CMDLINE_FORCE),
+# because LK rewrites the boot image's cmdline.
+: "${CMDLINE:=console=tty0 dm-mod.waitfor=/dev/mmcblk0p60,/dev/mmcblk0p61 dm-mod.create=\"ginnaroot,,,rw,0 19005440 linear /dev/mmcblk0p60 0,19005440 40722399 linear /dev/mmcblk0p61 0\" root=/dev/dm-0 rootfstype=ext4 rootwait rw loglevel=7 clk_ignore_unused pd_ignore_unused deferred_probe_timeout=30}"
 
 if [ -z "$RAMDISK" ]; then
 	RAMDISK="$OUT/ramdisk.dummy"

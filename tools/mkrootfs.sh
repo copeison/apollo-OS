@@ -1,6 +1,6 @@
 #!/bin/sh
 # Build out/rootfs.img: Arch Linux ARM aarch64 (dl/alarm tarball, signature-checked) as a 4 GiB ext4
-# image for ginna's userdata partition (mmcblk0p61), with our kernel's modules and the USB gadget
+# image for ginna's root (dm-0 = super p60 + userdata p61; the image is written to super), with our kernel's modules and the USB gadget
 # (network + serial console). Runs under fakeroot: no sudo needed. The filesystem grows to the whole
 # partition on first boot (x-systemd.growfs).
 set -e
@@ -23,7 +23,7 @@ cp -a "$ROOT/out/modules/lib/modules/$KREL" "$R/usr/lib/modules/"
 
 echo ginna > "$R/etc/hostname"
 cat > "$R/etc/fstab" <<EOF
-/dev/mmcblk0p61  /  ext4  rw,noatime,x-systemd.growfs  0 1
+/dev/dm-0  /  ext4  rw,noatime,x-systemd.growfs  0 1
 EOF
 
 install -m755 "$ROOT/rootfs/ginna-usb-gadget" "$R/usr/local/bin/ginna-usb-gadget"
