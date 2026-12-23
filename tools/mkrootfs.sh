@@ -34,6 +34,14 @@ for f in a530_pm4.fw a530_pfp.fw; do
 	install -Dm644 "$GPU_FW/$f" "$R/usr/lib/firmware/qcom/$f"
 done
 
+# Wi-Fi: WCNSS (Pronto) firmware and the stock NV calibration; stock uses the _epa NV for ginna
+# radio variants WCA/GWLC (androidboot.radio=GWLC here), installed under the name the DT asks for
+for f in "$GPU_FW"/wcnss.mdt "$GPU_FW"/wcnss.b??; do
+	install -Dm644 "$f" "$R/usr/lib/firmware/qcom/msm8953/motorola/ginna/${f##*/}"
+done
+WLAN_NV="${WLAN_NV:-$HOME/Documents/wp10eold/backup/extracted/vendor_a/etc/wifi/WCNSS_qcom_wlan_nv_epa.bin}"
+install -Dm644 "$WLAN_NV" "$R/usr/lib/firmware/qcom/msm8953/motorola/ginna/WCNSS_qcom_wlan_nv.bin"
+
 echo ginna > "$R/etc/hostname"
 cat > "$R/etc/fstab" <<EOF
 /dev/dm-0  /  ext4  rw,noatime,x-systemd.growfs  0 1
