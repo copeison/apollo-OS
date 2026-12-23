@@ -67,6 +67,13 @@ Wants=ginna-usb-gadget.service
 After=ginna-usb-gadget.service
 EOF
 
+# power key: short press = screen off/on (until the shell compositor owns it), long press = power off
+SYSROOT="$R" OUT="$R/usr/local/bin/ginna-powerkey" "$ROOT/rootfs/ginna-powerkey/build.sh"
+install -m644 "$ROOT/rootfs/ginna-powerkey/ginna-powerkey.service" "$R/etc/systemd/system/"
+mkdir -p "$R/etc/systemd/system/multi-user.target.wants" "$R/etc/systemd/logind.conf.d"
+ln -sf /etc/systemd/system/ginna-powerkey.service "$R/etc/systemd/system/multi-user.target.wants/ginna-powerkey.service"
+install -m644 "$ROOT/rootfs/ginna-powerkey/ginna-powerkey.conf" "$R/etc/systemd/logind.conf.d/"
+
 # SSH host keys made here (sshdgenkeys.service then has nothing to do): generating RSA keys on
 # the phone at first boot is slow, and sshd waits for it
 ssh-keygen -q -A -f "$R"

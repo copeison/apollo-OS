@@ -1,0 +1,10 @@
+[Unit]
+Description=Power key turns the screen off/on
+
+[Service]
+ExecStart=/usr/local/bin/ginna-powerkey
+Restart=always
+RestartSec=1
+
+[Install]
+WantedBy=multi-user.target
