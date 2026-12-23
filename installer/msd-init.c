@@ -1,7 +1,8 @@
 /*
  * /init for the ginna installer initramfs (out/boot-msd.img, booted with `fastboot boot`).
- * Exports the whole eMMC (/dev/mmcblk0) to the PC as a USB mass-storage device through a configfs
- * gadget, so the PC can write the root filesystem image. Freestanding (no libc), raw aarch64 syscalls.
+ * Exports only the userdata (LUN 0) and super (LUN 1) partitions to the PC as USB mass storage
+ * through a configfs gadget, so the PC can write the root filesystem image. Firmware, persist and
+ * EFS partitions are never exported. Each partition's PARTNAME is checked before it is exported. Freestanding (no libc), raw aarch64 syscalls.
  * Status goes to the screen (/dev/tty0) and the kernel log.
  */
 typedef unsigned long size_t;
@@ -67,7 +68,29 @@ static int first_udc(char *out, size_t max)
 	return -1;
 }
 
+/* does /sys/block/mmcblk0/mmcblk0p<N>/uevent say PARTNAME=<name>? */
+static int partname_is(const char *uevent, const char *name)
+{
+	char buf[512];
+	long fd = sc(SYS_openat, AT_FDCWD, (long)uevent, O_RDONLY, 0, 0), n, i;
+	size_t k, nl = slen(name);
+	if (fd < 0) return 0;
+	n = sc(SYS_read, fd, (long)buf, sizeof(buf) - 1, 0, 0);
+	sc(SYS_close, fd, 0, 0, 0, 0);
+	if (n <= 0) return 0;
+	buf[n] = 0;
+	for (i = 0; i + 9 + (long)nl <= n; i++) {
+		if (i && buf[i - 1] != '\n') continue;
+		for (k = 0; k < 9 && buf[i + k] == "PARTNAME="[k]; k++);
+		if (k < 9) continue;
+		for (k = 0; k < nl && buf[i + 9 + k] == name[k]; k++);
+		if (k == nl && (buf[i + 9 + nl] == '\n' || buf[i + 9 + nl] == 0)) return 1;
+	}
+	return 0;
+}
+
 #define G "/sys/kernel/config/usb_gadget/g1"
+#define MSD G "/functions/mass_storage.0"
 
 void _start_c(long *sp)
 {
@@ -85,9 +108,9 @@ void _start_c(long *sp)
 
 	say("\n\n=== ginna installer: USB mass storage ===\n");
 	say("waiting for the eMMC (mmcblk0)...\n");
-	for (i = 0; i < 300 && !exists("/sys/block/mmcblk0"); i++)
+	for (i = 0; i < 300 && !exists("/sys/block/mmcblk0/mmcblk0p61"); i++)
 		nap_ms(100);
-	if (i >= 300) { say("ERROR: no mmcblk0 after 30 s\n"); goto hang; }
+	if (i >= 300) { say("ERROR: no mmcblk0p61 after 30 s\n"); goto hang; }
 	say("eMMC found.\nwaiting for the USB controller...\n");
 	for (i = 0; i < 300 && first_udc(udc, sizeof(udc)) < 0; i++)
 		nap_ms(100);
@@ -98,13 +121,23 @@ void _start_c(long *sp)
 	put(G "/idProduct", "0x0104");         /* Multifunction Composite Gadget */
 	mkdir(G "/strings/0x409");
 	put(G "/strings/0x409/manufacturer", "ginna");
-	put(G "/strings/0x409/product", "ginna eMMC");
+	put(G "/strings/0x409/product", "ginna userdata+super");
 	put(G "/strings/0x409/serialnumber", "ginna-msd");
 	mkdir(G "/functions/mass_storage.0");
-	put(G "/functions/mass_storage.0/stall", "1");
-	put(G "/functions/mass_storage.0/lun.0/removable", "0");
-	put(G "/functions/mass_storage.0/lun.0/ro", "0");
-	if (put(G "/functions/mass_storage.0/lun.0/file", "/dev/mmcblk0") < 0) goto hang;
+	put(MSD "/stall", "1");
+	if (!partname_is("/sys/block/mmcblk0/mmcblk0p61/uevent", "userdata")) {
+		say("ERROR: mmcblk0p61 is not userdata, refusing to export\n"); goto hang;
+	}
+	if (!partname_is("/sys/block/mmcblk0/mmcblk0p60/uevent", "super")) {
+		say("ERROR: mmcblk0p60 is not super, refusing to export\n"); goto hang;
+	}
+	put(MSD "/lun.0/removable", "0");
+	put(MSD "/lun.0/ro", "0");
+	if (put(MSD "/lun.0/file", "/dev/mmcblk0p61") < 0) goto hang;
+	mkdir(MSD "/lun.1");
+	put(MSD "/lun.1/removable", "0");
+	put(MSD "/lun.1/ro", "0");
+	if (put(MSD "/lun.1/file", "/dev/mmcblk0p60") < 0) goto hang;
 	mkdir(G "/configs/c.1");
 	mkdir(G "/configs/c.1/strings/0x409");
 	put(G "/configs/c.1/strings/0x409/configuration", "mass storage");
@@ -113,7 +146,7 @@ void _start_c(long *sp)
 	say("binding to UDC "); say(udc); say("\n");
 	if (put(G "/UDC", udc) < 0) goto hang;
 
-	say("\nREADY: the whole eMMC is exported over USB.\n");
+	say("\nREADY: LUN 0 = userdata (p61), LUN 1 = super (p60).\n");
 	say("When the PC is done, hold Power + Volume Down to reboot.\n");
 hang:
 	for (;;) {
