@@ -148,6 +148,24 @@ Rectangle {
     // ---- on-screen keyboard ----
     // loaded, not imported: without qt6-virtualkeyboard (a desktop preview) the shell still runs
     readonly property bool keyboardShown: keyboard.item ? keyboard.item.shown : false
+    // the shell's pages follow the keyboard as it slides; apps are resized once, when it is up
+    // (it slides over the app first) or at once when it goes down (the app grows behind it), so
+    // no empty band shows between them and the keyboard and they get no resize per frame
+    readonly property real keyboardSlideHeight: keyboard.item ? keyboard.item.visibleHeight : 0
+    property real appKeyboardInset: 0
+    onKeyboardShownChanged: {
+        if (keyboardShown) {
+            appInsetTimer.restart()
+        } else {
+            appInsetTimer.stop()
+            appKeyboardInset = 0
+        }
+    }
+    Timer {
+        id: appInsetTimer
+        interval: Theme.durationNormal
+        onTriggered: shell.appKeyboardInset = keyboard.height
+    }
     Loader {
         id: keyboard
         source: "components/Keyboard.qml"
@@ -170,14 +188,13 @@ Rectangle {
         id: content
         anchors.top: statusBar.bottom
         anchors.bottom: navBar.top
-        // make room for the keyboard at once, so apps get one resize and not one per frame
-        anchors.bottomMargin: shell.keyboardShown ? keyboard.height : 0
         anchors.left: parent.left
         anchors.right: parent.right
 
         Pager {
             id: pager
             anchors.fill: parent
+            anchors.bottomMargin: shell.keyboardSlideHeight
             interactive: !startScreen.leaving && !appList.leaving
             onCurrentIndexChanged: if (currentIndex === 0) appList.clearSearch()
 
@@ -201,6 +218,7 @@ Rectangle {
             id: appLayer
             readonly property size size: Qt.size(width, height)
             anchors.fill: parent
+            anchors.bottomMargin: shell.appKeyboardInset
             onSizeChanged: {
                 for (const w of shell.windows)
                     w.toplevel.sendMaximized(size)

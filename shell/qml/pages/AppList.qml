@@ -53,6 +53,7 @@ Item {
 
         TextInput {
             id: input
+            objectName: "searchInput"
             anchors.fill: parent
             anchors.leftMargin: 10
             anchors.rightMargin: 36
@@ -97,8 +98,10 @@ Item {
             required property string section
             width: view.width
             height: list.filter.length ? 0 : 56
-            visible: height > 0
+            // ListView sets visible on its section items itself: hide the letter one level down,
+            // or the collapsed headers of a search all draw their letters at the same spot
             Rectangle {
+                visible: parent.height > 0
                 x: Theme.pageMargin
                 anchors.verticalCenter: parent.verticalCenter
                 width: 40; height: 40
