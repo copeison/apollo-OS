@@ -1,0 +1,16 @@
+# Packages installed on top of the Arch Linux ARM aarch64 base tarball, one per line (# comments).
+# tools/mkrootfs.sh resolves them (plus a full upgrade of the base) and puts the packages into the
+# image; ginna-firstboot installs them offline on the first boot.
+# Keep this in sync with the phone: add a package here whenever one is installed there.
+
+# graphics: freedreno for the Adreno 506
+mesa
+
+# Wi-Fi (WCN3660B): NetworkManager + wpa_supplicant; regulatory database; iw for debugging
+networkmanager
+wireless-regdb
+iw
+
+# GPU test tools
+mesa-utils
+glmark2

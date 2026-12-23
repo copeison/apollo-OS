@@ -1,0 +1,30 @@
+#!/bin/sh
+# ginna-firstboot: finish the image on the phone, once. tools/mkrootfs.sh put the packages from
+# rootfs/packages.txt (resolved at build time) into /var/cache/pacman/pkg together with matching
+# sync databases, so this needs no network.
+set -e
+L=/usr/share/ginna
+list() { sed -e 's/#.*//' -e '/^[[:space:]]*$/d' "$1"; }
+
+echo "ginna-firstboot: pacman keyring"
+pacman-key --init
+pacman-key --populate archlinuxarm
+
+echo "ginna-firstboot: removing $(list $L/packages-remove.txt | tr '\n' ' ')"
+for p in $(list $L/packages-remove.txt); do
+	pacman -Q "$p" >/dev/null 2>&1 && pacman -Rns --noconfirm "$p"
+done
+
+echo "ginna-firstboot: upgrade + $(list $L/packages.txt | tr '\n' ' ')"
+pacman -Su --noconfirm --needed $(list $L/packages.txt)
+
+systemctl daemon-reload
+for u in $(list $L/services.txt); do
+	systemctl enable --now "$u"
+done
+
+# the installed packages are no longer needed in the cache
+pacman -Scc --noconfirm >/dev/null
+mkdir -p /var/lib/ginna
+touch /var/lib/ginna/firstboot-done
+echo "ginna-firstboot: done"

@@ -18,7 +18,7 @@ fakeroot -- sh -e -c '
 R="$1"; TAR="$2"; ROOT="$3"; KREL="$4"; IMG="$5"
 bsdtar -xpf "$TAR" -C "$R"
 
-# our kernel (the Arch linux-aarch64 package stays installed but unused; remove it on the phone later)
+# our kernel (the Arch linux-aarch64 package is removed by ginna-firstboot)
 cp -a "$ROOT/out/modules/lib/modules/$KREL" "$R/usr/lib/modules/"
 
 # touch firmware (Motorola vendor blob, kept outside git): loaded into the ICNL9911C at every boot
@@ -82,11 +82,20 @@ mkdir -p "$R/etc/systemd/system/multi-user.target.wants" "$R/etc/systemd/logind.
 ln -sf /etc/systemd/system/ginna-powerkey.service "$R/etc/systemd/system/multi-user.target.wants/ginna-powerkey.service"
 install -m644 "$ROOT/rootfs/ginna-powerkey/ginna-powerkey.conf" "$R/etc/systemd/logind.conf.d/"
 
-# Wi-Fi: factory MAC from LK's bootargs onto the wcn36xx interface; NetworkManager config
-# (NetworkManager itself is installed on the phone; it leaves usb0 to systemd-networkd)
+# Wi-Fi: factory MAC from the LK bootargs onto the wcn36xx interface; NetworkManager config
+# (NetworkManager leaves usb0 to systemd-networkd)
 install -m755 "$ROOT/rootfs/ginna-wifi-mac/ginna-wifi-mac" "$R/usr/local/bin/"
 install -Dm644 "$ROOT/rootfs/ginna-wifi-mac/90-ginna-wifi-mac.rules" "$R/etc/udev/rules.d/90-ginna-wifi-mac.rules"
 install -Dm644 "$ROOT/rootfs/networkmanager/10-ginna.conf" "$R/etc/NetworkManager/conf.d/10-ginna.conf"
+
+# distro packages (rootfs/packages.txt): staged here, installed offline by ginna-firstboot
+"$ROOT/tools/fetch-packages.sh" "$R"
+install -m755 "$ROOT/rootfs/ginna-firstboot/ginna-firstboot" "$R/usr/local/bin/"
+install -m644 "$ROOT/rootfs/ginna-firstboot/ginna-firstboot.service" "$R/etc/systemd/system/"
+ln -sf /etc/systemd/system/ginna-firstboot.service "$R/etc/systemd/system/multi-user.target.wants/ginna-firstboot.service"
+# systemd starts the clock no earlier than this file (no RTC time before NTP): keeps pacman-key
+# and package signature checks from failing with a 1970 clock
+touch "$R/usr/lib/clock-epoch"
 
 # SSH host keys made here (sshdgenkeys.service then has nothing to do): generating RSA keys on
 # the phone at first boot is slow, and sshd waits for it

@@ -1,0 +1,5 @@
+# Base-tarball packages removed on the first boot (with their now unneeded dependencies).
+# Our kernel and its modules come from boot_a and out/modules; our firmware is installed by
+# tools/mkrootfs.sh, not by these packages.
+linux-aarch64
+linux-firmware

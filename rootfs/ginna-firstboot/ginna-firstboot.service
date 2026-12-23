@@ -1,0 +1,14 @@
+[Unit]
+Description=Finish the ginna image (offline package install)
+ConditionPathExists=!/var/lib/ginna/firstboot-done
+After=local-fs.target time-set.target
+Wants=time-set.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/ginna-firstboot
+StandardOutput=journal+console
+TimeoutStartSec=infinity
+
+[Install]
+WantedBy=multi-user.target
