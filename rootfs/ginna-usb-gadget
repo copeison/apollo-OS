@@ -1,0 +1,24 @@
+#!/bin/sh
+# USB gadget for ginna: NCM network (usb0, 172.16.42.1, DHCP server for the PC) + ACM serial console
+# (ttyGS0). Run once at boot by ginna-usb-gadget.service.
+set -e
+G=/sys/kernel/config/usb_gadget/g1
+[ -d /sys/kernel/config/usb_gadget ] || mount -t configfs none /sys/kernel/config
+[ -e "$G/UDC" ] && exit 0
+for i in $(seq 100); do [ -n "$(ls /sys/class/udc 2>/dev/null)" ] && break; sleep 0.1; done
+
+mkdir -p "$G"
+echo 0x1d6b > "$G/idVendor"     # Linux Foundation
+echo 0x0104 > "$G/idProduct"    # Multifunction Composite Gadget
+mkdir -p "$G/strings/0x409"
+echo ginna > "$G/strings/0x409/manufacturer"
+echo "ginna Arch Linux" > "$G/strings/0x409/product"
+echo ginna > "$G/strings/0x409/serialnumber"
+
+mkdir -p "$G/functions/ncm.usb0" "$G/functions/acm.GS0"
+mkdir -p "$G/configs/c.1/strings/0x409"
+echo "NCM + ACM" > "$G/configs/c.1/strings/0x409/configuration"
+echo 500 > "$G/configs/c.1/MaxPower"
+ln -s "$G/functions/ncm.usb0" "$G/configs/c.1/"
+ln -s "$G/functions/acm.GS0" "$G/configs/c.1/"
+ls /sys/class/udc | head -n1 > "$G/UDC"

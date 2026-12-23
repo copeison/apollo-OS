@@ -1,0 +1,69 @@
+#!/bin/sh
+# Build out/rootfs.img: Arch Linux ARM aarch64 (dl/alarm tarball, signature-checked) as a 4 GiB ext4
+# image for ginna's userdata partition (mmcblk0p61), with our kernel's modules and the USB gadget
+# (network + serial console). Runs under fakeroot: no sudo needed. The filesystem grows to the whole
+# partition on first boot (x-systemd.growfs).
+set -e
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+TAR="$ROOT/dl/alarm/ArchLinuxARM-aarch64-latest.tar.gz"
+R="$ROOT/out/rootfs"
+IMG="$ROOT/out/rootfs.img"
+KREL="$(cat "$ROOT/out/kernel/include/config/kernel.release")"
+
+[ -d "$ROOT/out/modules/lib/modules/$KREL" ] || { echo "modules for $KREL not installed" >&2; exit 1; }
+rm -rf "$R" "$IMG"
+mkdir -p "$R"
+
+fakeroot -- sh -e -c '
+R="$1"; TAR="$2"; ROOT="$3"; KREL="$4"; IMG="$5"
+bsdtar -xpf "$TAR" -C "$R"
+
+# our kernel (the Arch linux-aarch64 package stays installed but unused; remove it on the phone later)
+cp -a "$ROOT/out/modules/lib/modules/$KREL" "$R/usr/lib/modules/"
+
+echo ginna > "$R/etc/hostname"
+cat > "$R/etc/fstab" <<EOF
+/dev/mmcblk0p61  /  ext4  rw,noatime,x-systemd.growfs  0 1
+EOF
+
+install -m755 "$ROOT/rootfs/ginna-usb-gadget" "$R/usr/local/bin/ginna-usb-gadget"
+cat > "$R/etc/systemd/system/ginna-usb-gadget.service" <<EOF
+[Unit]
+Description=USB gadget (NCM network + ACM serial console)
+DefaultDependencies=no
+After=sys-kernel-config.mount
+Before=network-pre.target
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/ginna-usb-gadget
+
+[Install]
+WantedBy=sysinit.target
+EOF
+ln -sf /etc/systemd/system/ginna-usb-gadget.service "$R/etc/systemd/system/sysinit.target.wants/ginna-usb-gadget.service"
+mkdir -p "$R/etc/systemd/system/getty.target.wants"
+ln -sf /usr/lib/systemd/system/serial-getty@.service "$R/etc/systemd/system/getty.target.wants/serial-getty@ttyGS0.service"
+
+cat > "$R/etc/systemd/network/usb0.network" <<EOF
+[Match]
+Name=usb0
+
+[Network]
+Address=172.16.42.1/24
+DHCPServer=yes
+
+[DHCPServer]
+PoolOffset=10
+PoolSize=10
+EmitDNS=no
+EmitRouter=no
+EOF
+
+mke2fs -q -t ext4 -L archroot -d "$R" "$IMG" 4G
+' sh "$R" "$TAR" "$ROOT" "$KREL" "$IMG"
+
+e2fsck -fn "$IMG" | tail -2
+ls -l "$IMG"
