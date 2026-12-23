@@ -8,10 +8,21 @@ hardware findings: memory map, panel, touch protocol, eMMC/GPT rules, pstore deb
 - The user runs all sudo/flash commands. Test with `fastboot boot` before flashing anything.
 
 ## Layout
-- kernel/  msm8953-mainline 6.19, branch ginna-arch (dts sdm632-motorola-ginna.dts, config ginna_arch.config)
-- tools/mkboot.sh  out/boot.img: header v1, Image.gz + appended DTB (msm-id 349, board-id 8 3), base
-  0x80000000, 1-byte dummy ramdisk; cmdline root=/dev/mmcblk0p61 (userdata) rootfstype=ext4
-- out/modules  modules_install staging (6.19.0-ginna+)
+- kernel/  upstream Linux 7.4 + picked msm8953-mainline patches (cherry-pick -x) + ours, branch
+  ginna-7.4 (dts sdm632-motorola-ginna.dts, config ginna_arch.config). Old 6.19 branch: ginna-arch.
+  Patches picked from msm8953-mainline (origin/7.1.3/main): APCS CPU clock driver + bindings, CPR4,
+  qcom-cpufreq-nvmem msm8953, icc-clk OPP, PM8953 in qcom-spmi-pmic (2 USIDs, else pmic@1 and its
+  regulators never probe), and the msm8953 dts parts (QFPROM, idle states, PSCI domains, APC
+  regulator, CPR, APCS, CPU OPP tables).
+- tools/mkboot.sh  out/boot.img: header v2, Image.gz + DTB section; kernel at 0x82200000 (above the
+  ramdisk 0x81000000, DTB 0x81f00000 and zap 0x81800000; must end below 0x84300000).
+- dtbo/  minimal DTBO (flashed to dtbo_a): stock LK otherwise applies Motorola's overlay to our DTB,
+  fails, and refuses to boot. Our DTB also carries the stock model, qcom,msm-name and __symbols__.
+- Root = dm-0 = super (p60) then userdata (p61), joined by dm-mod.create (by PARTUUID) on the forced
+  cmdline; the rootfs image is written to super and grows over both (~28.5 GB).
+- installer/  out/boot-msd.img: exports userdata (LUN 0) and super (LUN 1) over USB mass storage
+  (stall=0: DWC3 cannot recover from bulk stalls).
+- out/modules  modules_install staging (7.4.0-ginna+)
 
 ## Build
     cd kernel && make O=../out/kernel ARCH=arm64 LLVM=1 defconfig ginna_arch.config
@@ -30,3 +41,10 @@ hardware findings: memory map, panel, touch protocol, eMMC/GPT rules, pstore deb
   Fixes: header v2 boot image with our DTB in the dtb section (offset 0x01f00000, like stock), and
   CONFIG_CMDLINE_FORCE. Debug log via OrangeFox: adb pull /sys/fs/pstore (console-ramoops; our lines
   have no ",cpu" in the timestamp).
+- 2026-12-23: minimal DTBO in dtbo_a: LK now boots our DTB. Arch Linux ARM boots, USB NCM network
+  (phone 172.16.42.1) + SSH. First boots took minutes: plain mainline has no msm8953 CPU clock /
+  cpufreq, so the CPUs stayed at LK's low clock. Moved to Linux 7.4 + the msm8953-mainline CPU
+  patches: boot now 16.9 s (11.1 kernel + 5.8 userspace), cpufreq 614-1805 MHz on both clusters,
+  CPR speed_bin 6 / fusing rev 2.
+  Open: apcs-cci-pll fails to lock (WARN; CCI stays at boot clock); PSCI OSI/PC mode refused by
+  firmware so cpuidle domains fail (-95); zap@81800000 reservation fails; "Kernel image misaligned".
