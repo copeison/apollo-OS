@@ -73,3 +73,12 @@ hardware findings: memory map, panel, touch protocol, eMMC/GPT rules, pstore deb
   long press powers off via logind).
   Clock: no RTC time and no network time yet; set it before pacman-key (gpg rejects "future"
   keys): date -s @$(date +%s) from the PC.
+- 2026-12-23: Wi-Fi works (WCNSS/Pronto + WCN3660B via wcn36xx; firmware "WCN v2.0 RadioPhy
+  vIris_TSMC_4.0 with 48MHz XO", NV = stock _epa variant for radio GWLC).
+  wcn36xx only takes a MAC from the DT, so wlan0 was 00:00:00:00:00:00 and could not go up:
+  rootfs/ginna-wifi-mac (udev) sets the factory MAC from LK's androidboot.wifimacaddr (two
+  comma-separated addresses, first = station), still readable in /proc/device-tree/chosen/bootargs.
+  With iwd the AP deauthenticated us (reason 7) ~8 s after every handshake, with "wcn36xx: Bad TX
+  complete indication" warnings; iwd's ControlPortOverNL80211=false fixed that (EAPOL over a raw
+  socket). Switched to NetworkManager + wpa_supplicant (user preference); usb0 stays with networkd.
+  NTP sync works over Wi-Fi, so the clock is right once connected.
