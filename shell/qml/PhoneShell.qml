@@ -119,16 +119,18 @@ Rectangle {
         }
     }
     function showAllApps(focusSearch) {
+        // the rows feather in only when the list comes into view, not when it is already shown
         if (appLayer.state === "shown") {
             appLayer.state = ""
             current = -1
             startScreen.reset()
             pager.jumpTo(1)
             appList.reset()
+            appList.reveal()
         } else if (pager.currentIndex !== 1) {
             pager.goTo(1)
+            appList.reveal()
         }
-        appList.reveal()
         if (focusSearch)
             appList.focusSearch()
     }
