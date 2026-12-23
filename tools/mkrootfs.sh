@@ -82,11 +82,11 @@ mkdir -p "$R/etc/systemd/system/multi-user.target.wants" "$R/etc/systemd/logind.
 ln -sf /etc/systemd/system/ginna-powerkey.service "$R/etc/systemd/system/multi-user.target.wants/ginna-powerkey.service"
 install -m644 "$ROOT/rootfs/ginna-powerkey/ginna-powerkey.conf" "$R/etc/systemd/logind.conf.d/"
 
-# Wi-Fi: factory MAC from LK's bootargs onto the wcn36xx interface; iwd config (iwd itself is
-# installed on the phone)
+# Wi-Fi: factory MAC from LK's bootargs onto the wcn36xx interface; NetworkManager config
+# (NetworkManager itself is installed on the phone; it leaves usb0 to systemd-networkd)
 install -m755 "$ROOT/rootfs/ginna-wifi-mac/ginna-wifi-mac" "$R/usr/local/bin/"
 install -Dm644 "$ROOT/rootfs/ginna-wifi-mac/90-ginna-wifi-mac.rules" "$R/etc/udev/rules.d/90-ginna-wifi-mac.rules"
-install -Dm644 "$ROOT/rootfs/iwd/main.conf" "$R/etc/iwd/main.conf"
+install -Dm644 "$ROOT/rootfs/networkmanager/10-ginna.conf" "$R/etc/NetworkManager/conf.d/10-ginna.conf"
 
 # SSH host keys made here (sshdgenkeys.service then has nothing to do): generating RSA keys on
 # the phone at first boot is slow, and sshd waits for it
