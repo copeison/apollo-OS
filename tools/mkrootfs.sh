@@ -87,6 +87,7 @@ install -m644 "$ROOT/rootfs/ginna-powerkey/ginna-powerkey.conf" "$R/etc/systemd/
 install -m755 "$ROOT/rootfs/ginna-wifi-mac/ginna-wifi-mac" "$R/usr/local/bin/"
 install -Dm644 "$ROOT/rootfs/ginna-wifi-mac/90-ginna-wifi-mac.rules" "$R/etc/udev/rules.d/90-ginna-wifi-mac.rules"
 install -Dm644 "$ROOT/rootfs/networkmanager/10-ginna.conf" "$R/etc/NetworkManager/conf.d/10-ginna.conf"
+install -Dm644 "$ROOT/rootfs/networkmanager/50-ginna-network.rules" "$R/etc/polkit-1/rules.d/50-ginna-network.rules"
 
 # Selawik (SIL OFL 1.1, from github.com/microsoft/Selawik release 1.01, dl/selawik): the shell font
 install -d "$R/usr/share/fonts/selawik" "$R/usr/share/licenses/selawik"

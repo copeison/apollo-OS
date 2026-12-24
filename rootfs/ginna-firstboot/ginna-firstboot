@@ -18,6 +18,10 @@ done
 echo "ginna-firstboot: upgrade + $(list $L/packages.txt | tr '\n' ' ')"
 pacman -Su --noconfirm --needed $(list $L/packages.txt)
 
+# the phone user: GPU and display (video), touch and keys (input), NetworkManager (network,
+# rules.d/50-ginna-network.rules)
+usermod -aG video,input,network alarm
+
 systemctl daemon-reload
 for u in $(list $L/services.txt); do
 	systemctl enable --now "$u"

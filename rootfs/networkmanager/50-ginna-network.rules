@@ -1,0 +1,6 @@
+// The phone's user controls the network from the shell (Wi-Fi on/off, connections) whether or
+// not polkit sees an active local session: members of the network group may use NetworkManager.
+polkit.addRule(function(action, subject) {
+    if (action.id.indexOf("org.freedesktop.NetworkManager.") === 0 && subject.isInGroup("network"))
+        return polkit.Result.YES;
+});
