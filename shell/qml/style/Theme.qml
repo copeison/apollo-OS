@@ -64,6 +64,7 @@ QtObject {
     readonly property int durationNormal: 300
     readonly property int toastTime: 5000
     readonly property int toastCriticalTime: 10000
+    readonly property int volumeOverlayTime: 3000
     readonly property int screenTimeout: 60   // seconds without input: lock, panel off
     readonly property int easing: Easing.OutCubic
 }

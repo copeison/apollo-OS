@@ -28,6 +28,9 @@ public:
     int idleTimeout() const { return m_idleTimeout; }
     void setIdleTimeout(int seconds);
 
+    // activity the shell sees outside Qt's input (keys it reads itself): restart the idle timer
+    Q_INVOKABLE void poke() { restartIdleTimer(); }
+
 signals:
     void onChanged();
     void idleTimeoutChanged();

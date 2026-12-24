@@ -206,6 +206,18 @@ Rectangle {
             }
         }
     }
+    // ---- volume keys: the volume band ----
+    Connections {
+        target: VolumeKeys
+        function onPressed(step) {
+            Volume.step(step)
+            // with the screen off the volume still changes (music), but nothing is shown
+            if (Display.on) {
+                Display.poke()
+                volumeOverlay.show()
+            }
+        }
+    }
     Connections {
         target: Display
         function onIdle() {
@@ -304,6 +316,13 @@ Rectangle {
         z: 4.5
         // the desktop preview starts unlocked
         locked: !Session.previewMode
+    }
+    VolumeOverlay {
+        id: volumeOverlay
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        z: 8
     }
     Toast {
         id: toast

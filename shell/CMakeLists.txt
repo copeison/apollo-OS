@@ -12,6 +12,8 @@ qt_standard_project_setup(REQUIRES 6.5)
 
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(WAYLAND_SERVER REQUIRED IMPORTED_TARGET wayland-server)
+# the volume: PipeWire through its PulseAudio API (pipewire-pulse)
+pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse)
 
 qt_add_executable(ginna-shell
     src/main.cpp
@@ -19,7 +21,7 @@ qt_add_executable(ginna-shell
     # dynamic symbol table to take the place of libwayland-server's
     src/compositor/globalversions.cpp
 )
-target_link_libraries(ginna-shell PRIVATE PkgConfig::WAYLAND_SERVER ${CMAKE_DL_LIBS})
+target_link_libraries(ginna-shell PRIVATE PkgConfig::WAYLAND_SERVER PkgConfig::PULSE ${CMAKE_DL_LIBS})
 target_link_options(ginna-shell PRIVATE "LINKER:--export-dynamic-symbol=wl_global_create")
 
 # C++ types for the QML (import Ginna.Shell). The QML itself is installed as files and loaded
@@ -38,7 +40,9 @@ qt_add_qml_module(ginna-shell
         src/notifications/notificationserver.h src/notifications/notificationserver.cpp
         src/notifications/notificationmodel.h src/notifications/notificationmodel.cpp
         src/device/display.h src/device/display.cpp
+        src/device/inputdevice.h src/device/inputdevice.cpp
         src/device/powerkey.h src/device/powerkey.cpp
+        src/device/volumekeys.h src/device/volumekeys.cpp
         src/device/backlight.h src/device/backlight.cpp
         src/device/systeminfo.h src/device/systeminfo.cpp
         src/system/timesettings.h src/system/timesettings.cpp
@@ -46,12 +50,13 @@ qt_add_qml_module(ginna-shell
         src/network/wifinetwork.h
         src/network/wifinetworkmodel.h src/network/wifinetworkmodel.cpp
         src/network/wifimanager.h src/network/wifimanager.cpp
+        src/audio/volume.h src/audio/volume.cpp
 )
 
 # src/ for our own includes ("apps/appmodel.h"); the type folders because qmltyperegistrar includes
 # the QML type headers by file name
 target_include_directories(ginna-shell PRIVATE src src/apps src/launcher src/session
-    src/notifications src/device src/system src/network)
+    src/notifications src/device src/system src/network src/audio)
 target_link_libraries(ginna-shell PRIVATE Qt6::Gui Qt6::Qml Qt6::Quick Qt6::DBus
     Qt6::GuiPrivate)  # QPlatformScreen::setPowerState (Display)
 target_compile_options(ginna-shell PRIVATE -Wall -Wextra)
