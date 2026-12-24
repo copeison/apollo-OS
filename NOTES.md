@@ -85,3 +85,11 @@ hardware findings: memory map, panel, touch protocol, eMMC/GPT rules, pstore deb
   complete indication" warnings; iwd's ControlPortOverNL80211=false fixed that (EAPOL over a raw
   socket). Switched to NetworkManager + wpa_supplicant (user preference); usb0 stays with networkd.
   NTP sync works over Wi-Fi, so the clock is right once connected.
+- 2026-12-24: battery + charging (kernel ginna-battery, 7.4.0-ginna-3+). Under Linux the PMI632 charger
+  sat in DISABLE: CHARGING_ENABLE_CMD (0x1042) bit0 was 0, the watchdog off, the chip's limits 4.20 V /
+  1.0 A, USB input 500 mA (SDP). drivers/power/supply/qcom_pmi632_{qg,chg}.c: QG gauge (V 0xC0, I 0xC2;
+  the burst-average register 0xC6 read 0), OCV tables from the stock ATL profile, battery NTC on the 30K
+  pull-up (B3435K table added to qcom-vadc-common), stock-like temperature zones, ICL by APSD result.
+  First test on PC USB: +250 mA at 32 C. Under 500 mA input a busy phone can still drain the battery.
+  The host's USB link profile has a fixed 172.16.42.2: the phone's DHCP pool had filled with leases for
+  the gadget's random host MACs (fixed in mkrootfs: PersistLeases=runtime, pool 100).
