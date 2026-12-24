@@ -193,6 +193,7 @@ Rectangle {
     Loader {
         id: keyboard
         source: "components/Keyboard.qml"
+        enabled: !actionCenter.isOpen
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: navBar.top
@@ -242,6 +243,8 @@ Rectangle {
 
     Item {
         id: content
+        // nothing behind the action center takes touches while it is out
+        enabled: !actionCenter.isOpen
         anchors.top: statusBar.bottom
         anchors.bottom: navBar.top
         anchors.left: parent.left

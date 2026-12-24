@@ -70,22 +70,25 @@ Item {
             property real lastTime: 0
             property real velocity: 0
             property bool dragging: false
+            // the finger in the center's frame: the panel (and this area) moves with it
+            function fingerY(mouse) { return mouse.y + panel.y }
             onPressed: (mouse) => {
-                startY = lastY = mouse.y
+                startY = lastY = fingerY(mouse)
                 lastTime = Date.now()
                 velocity = 0
                 dragging = false
             }
             onPositionChanged: (mouse) => {
+                const y = fingerY(mouse)
                 const now = Date.now()
                 if (now > lastTime)
-                    velocity = (mouse.y - lastY) / (now - lastTime) * 1000
-                lastY = mouse.y
+                    velocity = (y - lastY) / (now - lastTime) * 1000
+                lastY = y
                 lastTime = now
-                if (!dragging && startY - mouse.y > 12)
+                if (!dragging && startY - y > 12)
                     dragging = true
                 if (dragging)
-                    center.dragTo(1 + Math.min(0, mouse.y - startY) / panel.height)
+                    center.dragTo(1 + Math.min(0, y - startY) / panel.height)
             }
             onReleased: if (dragging) center.release(velocity)
             onCanceled: if (dragging) center.release(0)
@@ -182,6 +185,9 @@ Item {
                 required property string body
                 required property date time
                 width: list.width
+                iconSource: icon
+                appEntry: desktopEntry
+                appLabel: appName
                 heading: summary || appName
                 message: body
                 postedAt: time
@@ -189,13 +195,6 @@ Item {
                 onActivated: center.notificationActivated({
                     id: notificationId, desktopEntry: desktopEntry, actions: actions
                 })
-                NotificationIcon {
-                    x: Theme.pageMargin
-                    y: 8
-                    icon: entry.icon
-                    desktopEntry: entry.desktopEntry
-                    appName: entry.appName
-                }
             }
         }
 

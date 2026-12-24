@@ -2,10 +2,13 @@ import QtQuick
 
 import "../style"
 
-// One notification in the action center list: title, two lines of text and the time. Tap:
-// activated(); swipe right: dismissed() once it has slid off.
+// One notification in the action center list: its icon, title, two lines of text and the time.
+// Tap: activated(); swipe right: it slides off and dismissed() follows.
 Item {
     id: item
+    property string iconSource: ""
+    property string appEntry: ""     // desktop file id of the app
+    property string appLabel: ""
     property string heading: ""
     property string message: ""
     property date postedAt
@@ -15,23 +18,40 @@ Item {
     implicitHeight: column.implicitHeight + 16
     clip: true
 
+    NumberAnimation {
+        id: slideOut
+        target: content
+        property: "x"
+        to: item.width
+        duration: Theme.durationFast
+        easing.type: Theme.easing
+        onFinished: item.dismissed()
+    }
+    NumberAnimation {
+        id: slideBack
+        target: content
+        property: "x"
+        to: 0
+        duration: Theme.durationFast
+        easing.type: Theme.easing
+    }
+
     Item {
         id: content
         width: parent.width
         height: parent.height
-        Behavior on x {
-            enabled: !area.drag.active
-            NumberAnimation {
-                duration: Theme.durationFast
-                easing.type: Theme.easing
-                onRunningChanged: if (!running && content.x >= item.width) item.dismissed()
-            }
-        }
 
         Rectangle {
             anchors.fill: parent
             color: Theme.pressed
-            visible: area.pressed && !area.drag.active
+            visible: area.pressed && !area.swiping
+        }
+        NotificationIcon {
+            x: Theme.pageMargin
+            y: 8
+            icon: item.iconSource
+            desktopEntry: item.appEntry
+            appName: item.appLabel
         }
         Column {
             id: column
@@ -76,26 +96,40 @@ Item {
                 font.pixelSize: Theme.fontCaption + 1
             }
         }
-        // a MouseArea, not pointer handlers: inside the action center's ListView it shares the touch
-        // properly (sideways: this swipe; up and down: the list scrolls)
-        MouseArea {
-            id: area
-            anchors.fill: parent
-            drag.target: content
-            drag.axis: Drag.XAxis
-            drag.minimumX: 0
-            drag.maximumX: item.width
-            drag.threshold: 12
-            onClicked: item.activated()
-            onReleased: {
-                if (!drag.active && content.x === 0)
-                    return
-                const target = content.x > item.width / 3 ? item.width : 0
-                if (target === item.width && content.x >= item.width)
-                    item.dismissed()    // already off: there is nothing left to animate
-                else
-                    content.x = target
-            }
+    }
+
+    // On the row itself, not on the part that slides: the finger is measured in a frame that does
+    // not move with it. Sideways it swipes (and keeps the touch from then on); up and down the
+    // list scrolls.
+    MouseArea {
+        id: area
+        anchors.fill: parent
+        property real startX: 0
+        property bool swiping: false
+        onPressed: (mouse) => {
+            startX = mouse.x
+            swiping = false
+            preventStealing = false
+            slideBack.stop()
         }
+        onPositionChanged: (mouse) => {
+            const dx = mouse.x - startX
+            if (!swiping && dx > 12) {
+                swiping = true
+                preventStealing = true
+            }
+            if (swiping)
+                content.x = Math.max(0, dx)
+        }
+        onReleased: {
+            if (!swiping)
+                return
+            if (content.x > item.width / 3)
+                slideOut.start()
+            else
+                slideBack.start()
+        }
+        onCanceled: if (swiping) slideBack.start()
+        onClicked: if (!swiping) item.activated()
     }
 }
