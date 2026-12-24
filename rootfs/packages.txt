@@ -21,6 +21,12 @@ qt6-virtualkeyboard
 foot
 ttf-cascadia-code
 
+# sound: PipeWire (the shell's volume), ALSA tools for debugging
+alsa-utils
+pipewire-alsa
+pipewire-pulse
+wireplumber
+
 # GPU test tools
 mesa-utils
 glmark2

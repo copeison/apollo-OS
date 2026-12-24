@@ -42,6 +42,13 @@ done
 WLAN_NV="${WLAN_NV:-$HOME/Documents/wp10eold/backup/extracted/vendor_a/etc/wifi/WCNSS_qcom_wlan_nv_epa.bin}"
 install -Dm644 "$WLAN_NV" "$R/usr/lib/firmware/qcom/msm8953/motorola/ginna/WCNSS_qcom_wlan_nv.bin"
 
+# sound: ADSP firmware, and the stock register table of the AW882xx speaker amplifier
+for f in "$GPU_FW"/adsp.mdt "$GPU_FW"/adsp.b??; do
+	install -Dm644 "$f" "$R/usr/lib/firmware/qcom/msm8953/motorola/ginna/${f##*/}"
+done
+AMP_CFG="${AMP_CFG:-$HOME/Documents/wp10eold/backup/extracted/vendor_a/firmware/aw882xx_spk_reg.bin}"
+install -Dm644 "$AMP_CFG" "$R/usr/lib/firmware/qcom/msm8953/motorola/ginna/aw882xx_spk_reg.bin"
+
 echo ginna > "$R/etc/hostname"
 cat > "$R/etc/fstab" <<EOF
 /dev/dm-0  /  ext4  rw,noatime,x-systemd.growfs  0 1
