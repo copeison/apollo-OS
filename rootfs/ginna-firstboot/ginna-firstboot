@@ -25,7 +25,7 @@ echo "LANG=$(list $L/locales.txt | head -n1)" > /etc/locale.conf
 
 # the phone user: GPU and display (video), touch and keys (input), NetworkManager (network,
 # rules.d/50-ginna-network.rules)
-usermod -aG video,input,network alarm
+usermod -aG video,input,network,audio alarm
 
 systemctl daemon-reload
 for u in $(list $L/services.txt); do
