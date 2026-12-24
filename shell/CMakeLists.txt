@@ -35,6 +35,7 @@ qt_add_qml_module(ginna-shell
         src/apps/builtinapps.h src/apps/builtinapps.cpp
         src/launcher/launcher.h src/launcher/launcher.cpp
         src/session/session.h src/session/session.cpp
+        src/session/power.h src/session/power.cpp
         src/platform/environment.h src/platform/environment.cpp
         src/notifications/notification.h
         src/notifications/notificationserver.h src/notifications/notificationserver.cpp

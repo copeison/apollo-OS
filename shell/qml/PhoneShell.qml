@@ -202,12 +202,28 @@ Rectangle {
     Connections {
         target: PowerKey
         function onShortPressed() {
+            // the power-off curtain is up: a short press just puts it away
+            if (powerOff.shown) {
+                powerOff.hide()
+                return
+            }
             if (Display.on) {
                 shell.lock()
                 Display.on = false
             } else {
                 Display.on = true
             }
+        }
+    }
+    // held: slide down to power off (waking the screen for it)
+    Connections {
+        target: PowerKey
+        function onLongPressed() {
+            if (!Display.on)
+                Display.on = true
+            Display.poke()
+            Qt.inputMethod.hide()
+            powerOff.show()
         }
     }
     // ---- volume keys: the volume band ----
@@ -337,6 +353,11 @@ Rectangle {
             }
         }
         onLockedChanged: if (locked) shell.pendingNotification = null
+    }
+    PowerOffOverlay {
+        id: powerOff
+        anchors.fill: parent
+        z: 9
     }
     VolumeOverlay {
         id: volumeOverlay

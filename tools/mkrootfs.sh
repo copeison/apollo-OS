@@ -94,6 +94,7 @@ install -m644 "$ROOT/rootfs/ginna-powerkey/ginna-powerkey.service" "$R/etc/syste
 mkdir -p "$R/etc/systemd/system/multi-user.target.wants" "$R/etc/systemd/logind.conf.d"
 ln -sf /etc/systemd/system/ginna-powerkey.service "$R/etc/systemd/system/multi-user.target.wants/ginna-powerkey.service"
 install -m644 "$ROOT/rootfs/ginna-powerkey/ginna-powerkey.conf" "$R/etc/systemd/logind.conf.d/"
+install -Dm644 "$ROOT/rootfs/polkit/50-ginna-power.rules" "$R/etc/polkit-1/rules.d/50-ginna-power.rules"
 
 # Wi-Fi: factory MAC from the LK bootargs onto the wcn36xx interface; NetworkManager config
 # (NetworkManager leaves usb0 to systemd-networkd)

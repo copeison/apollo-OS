@@ -1,0 +1,10 @@
+// /etc/polkit-1/rules.d/: the shell powers off and restarts through logind without a password,
+// also while other sessions (ssh) are open. alarm is the phone's user (group wheel).
+polkit.addRule(function(action, subject) {
+	if ((action.id == "org.freedesktop.login1.power-off" ||
+	     action.id == "org.freedesktop.login1.power-off-multiple-sessions" ||
+	     action.id == "org.freedesktop.login1.reboot" ||
+	     action.id == "org.freedesktop.login1.reboot-multiple-sessions") &&
+	    subject.isInGroup("wheel"))
+		return polkit.Result.YES;
+});

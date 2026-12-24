@@ -5,8 +5,8 @@
  * Until the shell's compositor owns the power key, this blanks the console through the
  * fbdev emulation of the MSM DRM driver: FB_BLANK_POWERDOWN switches the CRTC off, so the
  * panel is really powered down (and the touch driver, a panel follower, stops with it).
- * Long presses are left to logind (HandlePowerKeyLongPress=poweroff); logind ignores
- * short presses (HandlePowerKey=ignore, see ginna-powerkey.conf).
+ * Long presses are the shell's (slide down to power off); logind ignores both
+ * (see ginna-powerkey.conf).
  */
 #include <dirent.h>
 #include <errno.h>
