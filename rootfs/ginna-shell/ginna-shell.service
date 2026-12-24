@@ -1,7 +1,9 @@
 [Unit]
 Description=ginna shell (Wayland compositor + Windows Phone style UI)
 After=systemd-user-sessions.service getty-pre.target
-Conflicts=getty@tty1.service
+# the shell owns the power key (and the display: ginna-powerkey's fbdev blanking cannot work
+# while it is DRM master)
+Conflicts=getty@tty1.service ginna-powerkey.service
 After=getty@tty1.service
 
 [Service]

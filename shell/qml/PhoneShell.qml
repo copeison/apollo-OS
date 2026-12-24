@@ -8,7 +8,8 @@ import "pages"
 
 // The shell UI (PhoneShell: "Shell" clashes with a QtWayland.Compositor type): status bar, two
 // pages (Start | all apps, components/Pager), the app window layer, the on-screen keyboard, the
-// navigation bar, and notifications: toasts and the action center pulled down from the status bar. Used by Main.qml (compositor on the phone) and Preview.qml (desktop window).
+// navigation bar, notifications (toasts and the action center pulled down from the status bar) and
+// the lock screen with the power key and the screen timeout. Used by Main.qml (compositor on the phone) and Preview.qml (desktop window).
 Rectangle {
     id: shell
     color: Theme.background
@@ -40,6 +41,7 @@ Rectangle {
         savePins()
     }
     Component.onCompleted: {
+        Display.idleTimeout = Theme.screenTimeout
         Theme.accentName = settings.accent
         try { pins = JSON.parse(settings.pins) } catch (e) { pins = [] }
         if (!pins.length) {
@@ -148,6 +150,32 @@ Rectangle {
             showStart()
     }
 
+    // ---- lock screen, power key, screen timeout ----
+    readonly property bool locked: lockScreen.locked
+    function lock() {
+        Qt.inputMethod.hide()
+        actionCenter.close()
+        lockScreen.lockNow()
+    }
+    Connections {
+        target: PowerKey
+        function onShortPressed() {
+            if (Display.on) {
+                shell.lock()
+                Display.on = false
+            } else {
+                Display.on = true
+            }
+        }
+    }
+    Connections {
+        target: Display
+        function onIdle() {
+            shell.lock()
+            Display.on = false
+        }
+    }
+
     // ---- notifications ----
     // a tapped notification: its "default" action if it has one (the app shows itself), and the
     // app's window if it has one open, else the app is started
@@ -207,11 +235,13 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         z: 5
+        overlay: shell.locked
     }
     // pull the action center down from the status bar
     Item {
         anchors.fill: statusBar
         z: 7
+        enabled: !shell.locked
         DragHandler {
             target: null
             xAxis.enabled: false
@@ -229,6 +259,13 @@ Rectangle {
         wifiUp: statusBar.wifiUp
         onNotificationActivated: (n) => shell.openNotification(n)
         onWifiToggled: Launcher.launch("nmcli radio wifi " + (wifiUp ? "off" : "on"))
+    }
+    LockScreen {
+        id: lockScreen
+        anchors.fill: parent
+        z: 4.5
+        // the desktop preview starts unlocked
+        locked: !Session.previewMode
     }
     Toast {
         id: toast

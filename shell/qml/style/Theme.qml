@@ -41,6 +41,7 @@ QtObject {
     readonly property int fontBody: 15
     readonly property int fontCaption: 12
     readonly property int fontTile: 12
+    readonly property int fontLockTime: 84
 
     // metrics
     readonly property int statusBarHeight: 24
@@ -59,5 +60,6 @@ QtObject {
     readonly property int durationNormal: 300
     readonly property int toastTime: 5000
     readonly property int toastCriticalTime: 10000
+    readonly property int screenTimeout: 60   // seconds without input: lock, panel off
     readonly property int easing: Easing.OutCubic
 }

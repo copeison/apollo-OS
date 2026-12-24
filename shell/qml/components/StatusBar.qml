@@ -6,8 +6,11 @@ import "../style"
 // panel's rounded corners (the middle stays free for the notch).
 Rectangle {
     id: bar
-    color: Theme.background
+    color: overlay ? "transparent" : Theme.background
     height: Theme.statusBarHeight
+
+    // over a full-screen background (the lock screen): no bar of its own
+    property bool overlay: false
 
     property bool wifiUp: false
 

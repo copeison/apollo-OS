@@ -9,6 +9,8 @@ NotificationModel::NotificationModel(QObject *parent) : QAbstractListModel(paren
 {
     m_server.setHandlers([this](const Notification &n) { add(n); },
                          [this](uint id) { remove(id, NotificationServer::ClosedByApp); });
+    connect(this, &NotificationModel::countChanged, this, &NotificationModel::appsChanged);
+    connect(this, &QAbstractItemModel::dataChanged, this, &NotificationModel::appsChanged);
     m_server.registerOnSessionBus();
 }
 
@@ -43,6 +45,30 @@ QHash<int, QByteArray> NotificationModel::roleNames() const
         {IconRole, "icon"},         {SummaryRole, "summary"}, {BodyRole, "body"},
         {ActionsRole, "actions"},   {UrgencyRole, "urgency"}, {TimeRole, "time"},
     };
+}
+
+QVariantList NotificationModel::apps() const
+{
+    // groups are contiguous (add() keeps them so)
+    QVariantList result;
+    QString group;
+    for (const Notification &n : m_items) {
+        if (!result.isEmpty() && groupOf(n) == group) {
+            QVariantMap last = result.takeLast().toMap();
+            last[QStringLiteral("count")] = last.value(QStringLiteral("count")).toInt() + 1;
+            result.append(last);
+            continue;
+        }
+        group = groupOf(n);
+        result.append(QVariantMap{
+            {QStringLiteral("appName"), n.appName},
+            {QStringLiteral("desktopEntry"), n.desktopEntry},
+            {QStringLiteral("icon"),
+             n.iconPath.isEmpty() ? QString() : QStringLiteral("file://") + n.iconPath},
+            {QStringLiteral("count"), 1},
+        });
+    }
+    return result;
 }
 
 void NotificationModel::dismiss(uint id)

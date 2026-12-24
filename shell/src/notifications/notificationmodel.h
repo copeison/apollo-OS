@@ -19,6 +19,8 @@ class NotificationModel : public QAbstractListModel
     QML_NAMED_ELEMENT(Notifications)
     QML_SINGLETON
     Q_PROPERTY(int count READ count NOTIFY countChanged)
+    // per app, in list order: [{ appName, desktopEntry, icon, count }] (the lock screen)
+    Q_PROPERTY(QVariantList apps READ apps NOTIFY appsChanged)
 
 public:
     enum Role {
@@ -41,6 +43,7 @@ public:
     QHash<int, QByteArray> roleNames() const override;
 
     int count() const { return int(m_items.size()); }
+    QVariantList apps() const;
 
     // the user swiped it away
     Q_INVOKABLE void dismiss(uint id);
@@ -53,6 +56,7 @@ public:
 
 signals:
     void countChanged();
+    void appsChanged();
     // a new notification to show as a toast: { id, appName, desktopEntry, icon, summary, body,
     // actions, urgency, timeout }
     void posted(const QVariantMap &notification);
