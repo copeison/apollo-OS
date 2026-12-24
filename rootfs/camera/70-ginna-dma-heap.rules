@@ -1,0 +1,2 @@
+# let the video group (the camera users) allocate dma-bufs for libcamera
+SUBSYSTEM=="dma_heap", KERNEL=="system", GROUP="video", MODE="0660"

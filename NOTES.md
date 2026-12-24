@@ -93,3 +93,13 @@ hardware findings: memory map, panel, touch protocol, eMMC/GPT rules, pstore deb
   First test on PC USB: +250 mA at 32 C. Under 500 mA input a busy phone can still drain the battery.
   The host's USB link profile has a fixed 172.16.42.2: the phone's DHCP pool had filled with leases for
   the gadget's random host MACs (fixed in mkrootfs: PersistLeases=runtime, pool 100).
+- 2026-12-24: cameras (kernel ginna-camera, 7.4.0-ginna-4+). The stock DT doesn't name the sensors
+  (mm-camera probes them from userspace); the vendor libmmcamera_<sensor>.so start with a slave-info
+  struct (name, 8-bit address, ID register/value), and a throwaway probe module read the IDs: rear
+  Samsung S5K3L6 (CCI0 0x2d, ID 0x30c6), front S5K5E9 (CCI1 0x2d, 0x559b), depth OV2180 (CCI1 0x36,
+  unused). Their init/mode register tables and timings (line/frame length, pixel clock, lanes,
+  settle) come from the same libraries. New drivers s5k3l6.c / s5k5e9.c; CAMSS node added to
+  msm8953.dtsi; L22 must be 2.8 V (upstream ginna DT had 1.8 V). CAMSS crashed on the second
+  stream-off (ISPIF's reset shared the VFE's power domain link): refcounted. libcamera's simple
+  pipeline + software ISP works (rear 1080p 30 fps, front 30 fps) once the dma-buf system heap is
+  loaded and readable by the video group (rootfs/camera). No colour tuning yet (green cast).

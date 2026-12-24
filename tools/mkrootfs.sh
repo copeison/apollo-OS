@@ -116,6 +116,9 @@ install -m644 "$ROOT/dl/selawik/LICENSE.txt" "$R/usr/share/licenses/selawik/"
 install -m644 "$ROOT/rootfs/ginna-shell/ginna-shell.service" "$R/etc/systemd/system/"
 install -Dm644 "$ROOT/rootfs/ginna-shell/90-ginna-backlight.rules" "$R/etc/udev/rules.d/90-ginna-backlight.rules"
 install -Dm644 "$ROOT/rootfs/ginna-shell/50-ginna-settings.rules" "$R/etc/polkit-1/rules.d/50-ginna-settings.rules"
+# cameras: the dma-buf heap libcamera's software ISP allocates from, usable by the video group
+install -Dm644 "$ROOT/rootfs/camera/ginna-camera.conf" "$R/etc/modules-load.d/ginna-camera.conf"
+install -Dm644 "$ROOT/rootfs/camera/70-ginna-dma-heap.rules" "$R/etc/udev/rules.d/70-ginna-dma-heap.rules"
 
 # distro packages (rootfs/packages.txt): staged here, installed offline by ginna-firstboot
 "$ROOT/tools/fetch-packages.sh" "$R"

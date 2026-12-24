@@ -32,6 +32,12 @@ wireplumber
 bluez
 bluez-utils
 
+# cameras (CAMSS + S5K3L6/S5K5E9): libcamera with its software ISP; cam/media-ctl/v4l2-ctl for
+# debugging
+libcamera
+libcamera-tools
+v4l-utils
+
 # GPU test tools
 mesa-utils
 glmark2
