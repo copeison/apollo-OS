@@ -39,6 +39,7 @@ protected:
 
 private:
     void restartIdleTimer();
+    static void redrawWindows();
 
     bool m_on = true;
     int m_idleTimeout = 0;

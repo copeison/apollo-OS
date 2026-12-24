@@ -3,10 +3,19 @@
 
 #include <QEvent>
 #include <QGuiApplication>
+#include <QQuickWindow>
 #include <QScreen>
 #include <qpa/qplatformscreen.h>
 
 namespace ginna {
+
+namespace {
+
+// the panel takes a moment to come up after DPMS on (prepare, reset, init commands): a frame
+// queued before it is ready can be lost, so ask again a little later
+constexpr int panelSettleMs = 150;
+
+} // namespace
 
 Display::Display(QObject *parent) : QObject(parent)
 {
@@ -25,8 +34,22 @@ void Display::setOn(bool on)
                                            : QPlatformScreen::PowerStateOff);
     }
     m_on = on;
+    if (on) {
+        // nothing changed while it was off, so nothing would draw the scene again until the
+        // next change (a touch): draw it now
+        redrawWindows();
+        QTimer::singleShot(panelSettleMs, this, &Display::redrawWindows);
+    }
     restartIdleTimer();
     emit onChanged();
+}
+
+void Display::redrawWindows()
+{
+    for (QWindow *window : QGuiApplication::topLevelWindows()) {
+        if (auto *quick = qobject_cast<QQuickWindow *>(window))
+            quick->update();
+    }
 }
 
 void Display::setIdleTimeout(int seconds)
