@@ -9,7 +9,7 @@ MIN="${1:-30}"
 ssh "$PHONE" "pkill -x ginna-shell
 	for i in \$(seq 40); do pgrep -x ginna-shell >/dev/null || break; sleep 0.25; done
 	if pgrep -x ginna-shell >/dev/null; then echo 'old ginna-shell did not exit' >&2; exit 1; fi
-	cd ~ && (LANG=C.UTF-8 GINNA_SHELL_QML=\$HOME/ginna-shell-src/qml setsid timeout $((MIN * 60)) \
+	cd ~ && . /etc/locale.conf && export LANG && (GINNA_SHELL_QML=\$HOME/ginna-shell-src/qml setsid timeout $((MIN * 60)) \
 		./ginna-shell-build/ginna-shell >/dev/null 2>&1 &)
 	sleep 5
 	pgrep -a ginna-shell
