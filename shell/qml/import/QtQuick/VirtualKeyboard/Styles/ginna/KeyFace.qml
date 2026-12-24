@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.VirtualKeyboard.Styles
+import Ginna.Shell
 
 import "../../../../../style"
 
@@ -13,6 +14,9 @@ KeyPanel {
     readonly property bool down: control && control.pressed
     readonly property color foreground: Theme.foreground
     default property alias content: face.data
+
+    // a short pulse as the key goes down (Settings > Sound switches it off)
+    onDownChanged: if (down) Haptics.keyPress()
 
     Rectangle {
         id: face

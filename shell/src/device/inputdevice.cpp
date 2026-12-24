@@ -11,10 +11,8 @@
 
 namespace ginna {
 
-namespace {
-
 // /dev/input/eventN of the input device called `name`, or empty
-QString findDevice(const char *name)
+QString InputDevice::findPath(const char *name)
 {
     const QDir inputs(QStringLiteral("/sys/class/input"));
     const QStringList events = inputs.entryList({QStringLiteral("event*")}, QDir::Dirs);
@@ -26,11 +24,9 @@ QString findDevice(const char *name)
     return {};
 }
 
-} // namespace
-
 InputDevice::InputDevice(const char *name, QObject *parent) : QObject(parent)
 {
-    const QString path = findDevice(name);
+    const QString path = findPath(name);
     if (path.isEmpty())
         return;
     m_fd = ::open(QFile::encodeName(path).constData(), O_RDONLY | O_NONBLOCK | O_CLOEXEC);

@@ -1,4 +1,5 @@
 import QtQuick
+import Ginna.Shell
 
 import "../style"
 
@@ -31,6 +32,7 @@ Rectangle {
         MouseArea {
             id: area
             anchors.fill: parent
+            onPressed: Haptics.navPress()
             onClicked: btn.clicked()
             onPressAndHold: btn.held()
         }

@@ -86,4 +86,28 @@ SettingsPage {
     Note {
         text: "The volume keys change this volume from anywhere. Plugging in headphones switches to them."
     }
+
+    Text {
+        topPadding: 12
+        text: "Vibration"
+        color: Theme.subtle
+        font.family: Theme.fontRegular
+        font.pixelSize: Theme.fontBody
+    }
+    ToggleSwitch {
+        label: "Vibrate on keyboard presses"
+        enabled: Haptics.available
+        on: Haptics.keyboard
+        onToggled: (on) => Haptics.keyboard = on
+    }
+    ToggleSwitch {
+        label: "Vibrate on back, Start and search"
+        enabled: Haptics.available
+        on: Haptics.navKeys
+        onToggled: (on) => Haptics.navKeys = on
+    }
+    Note {
+        visible: !Haptics.available
+        text: "No vibration motor found."
+    }
 }

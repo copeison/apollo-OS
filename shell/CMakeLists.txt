@@ -45,6 +45,7 @@ qt_add_qml_module(ginna-shell
         src/device/volumekeys.h src/device/volumekeys.cpp
         src/device/backlight.h src/device/backlight.cpp
         src/device/battery.h src/device/battery.cpp
+        src/device/haptics.h src/device/haptics.cpp
         src/device/systeminfo.h src/device/systeminfo.cpp
         src/system/timesettings.h src/system/timesettings.cpp
         src/system/localesettings.h src/system/localesettings.cpp

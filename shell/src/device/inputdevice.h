@@ -2,6 +2,7 @@
 #pragma once
 
 #include <QObject>
+#include <QString>
 
 class QSocketNotifier;
 
@@ -19,6 +20,9 @@ public:
     ~InputDevice() override;
 
     bool isOpen() const { return m_fd >= 0; }
+
+    // /dev/input/eventN of the input device called `name`, or empty
+    static QString findPath(const char *name);
 
 signals:
     void keyEvent(int code, int value);
