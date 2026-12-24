@@ -55,12 +55,16 @@ qt_add_qml_module(ginna-shell
         src/network/wifinetworkmodel.h src/network/wifinetworkmodel.cpp
         src/network/wifimanager.h src/network/wifimanager.cpp
         src/audio/volume.h src/audio/volume.cpp
+        src/bluetooth/bluetoothdevice.h
+        src/bluetooth/bluetoothdevicemodel.h src/bluetooth/bluetoothdevicemodel.cpp
+        src/bluetooth/bluetoothagent.h src/bluetooth/bluetoothagent.cpp
+        src/bluetooth/bluetoothmanager.h src/bluetooth/bluetoothmanager.cpp
 )
 
 # src/ for our own includes ("apps/appmodel.h"); the type folders because qmltyperegistrar includes
 # the QML type headers by file name
 target_include_directories(ginna-shell PRIVATE src src/apps src/launcher src/session
-    src/notifications src/device src/system src/network src/audio src/security)
+    src/notifications src/device src/system src/network src/audio src/security src/bluetooth)
 target_link_libraries(ginna-shell PRIVATE Qt6::Gui Qt6::Qml Qt6::Quick Qt6::DBus Qt6::Network
     Qt6::GuiPrivate)  # QPlatformScreen::setPowerState (Display)
 target_compile_options(ginna-shell PRIVATE -Wall -Wextra)

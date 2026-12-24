@@ -120,6 +120,15 @@ Item {
                 on: center.wifiUp
                 onToggled: center.wifiToggled()
             }
+            QuickAction {
+                width: quickActions.tileWidth
+                height: 56
+                enabled: Bluetooth.available
+                glyph: "bluetooth"
+                label: "Bluetooth"
+                on: Bluetooth.enabled
+                onToggled: Bluetooth.enabled = !Bluetooth.enabled
+            }
         }
 
         Item {

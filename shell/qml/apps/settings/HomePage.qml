@@ -14,6 +14,14 @@ SettingsPage {
         onClicked: home.open("NetworkPage")
     }
     SettingsLink {
+        glyph: "bluetooth"
+        title: "Bluetooth"
+        detail: !Bluetooth.available ? "Not available"
+            : !Bluetooth.enabled ? "Off"
+            : Bluetooth.connectedName.length ? "Connected to " + Bluetooth.connectedName : "On"
+        onClicked: home.open("BluetoothPage")
+    }
+    SettingsLink {
         glyph: "display"
         title: "Display"
         detail: "Brightness, screen timeout"

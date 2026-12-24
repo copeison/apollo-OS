@@ -36,6 +36,13 @@ Rectangle {
             color: bar.wifiUp ? Theme.foreground : Theme.subtle
             stroke: 2
         }
+        Glyph {
+            width: 16; height: 16
+            visible: Bluetooth.enabled
+            name: "bluetooth"
+            color: Bluetooth.connectedName.length ? Theme.foreground : Theme.subtle
+            stroke: 2
+        }
     }
 
     Row {
