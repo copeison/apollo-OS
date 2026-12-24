@@ -4,7 +4,7 @@ project(ginna-shell VERSION 0.1 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Gui Qml Quick)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Gui Qml Quick DBus)
 qt_standard_project_setup(REQUIRES 6.5)
 
 find_package(PkgConfig REQUIRED)
@@ -30,12 +30,16 @@ qt_add_qml_module(ginna-shell
         src/launcher/launcher.h src/launcher/launcher.cpp
         src/session/session.h src/session/session.cpp
         src/platform/environment.h src/platform/environment.cpp
+        src/notifications/notification.h
+        src/notifications/notificationserver.h src/notifications/notificationserver.cpp
+        src/notifications/notificationmodel.h src/notifications/notificationmodel.cpp
 )
 
 # src/ for our own includes ("apps/appmodel.h"); the type folders because qmltyperegistrar includes
 # the QML type headers by file name
-target_include_directories(ginna-shell PRIVATE src src/apps src/launcher src/session)
-target_link_libraries(ginna-shell PRIVATE Qt6::Gui Qt6::Qml Qt6::Quick)
+target_include_directories(ginna-shell PRIVATE src src/apps src/launcher src/session
+    src/notifications)
+target_link_libraries(ginna-shell PRIVATE Qt6::Gui Qt6::Qml Qt6::Quick Qt6::DBus)
 target_compile_options(ginna-shell PRIVATE -Wall -Wextra)
 
 include(GNUInstallDirs)

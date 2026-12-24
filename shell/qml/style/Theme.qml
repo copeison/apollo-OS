@@ -26,6 +26,10 @@ QtObject {
     readonly property color keyLetter: "#3a3a3a"
     readonly property color keyFunction: "#2a2a2a"
 
+    // notifications: toast banner and action center
+    readonly property color toastBackground: "#2b2b2b"
+    readonly property color actionCenterBackground: "#f2101010"
+
     // type ramp
     readonly property string fontLight: "Selawik Light"
     readonly property string fontSemilight: "Selawik Semilight"
@@ -48,9 +52,12 @@ QtObject {
     readonly property int keyboardHeight: 236  // four rows of keys at full width
     readonly property int keyGap: 2           // space around each key face
     readonly property int fontKey: 22
+    readonly property int toastHeight: 76     // covers the status bar
 
     // motion
     readonly property int durationFast: 150
     readonly property int durationNormal: 300
+    readonly property int toastTime: 5000
+    readonly property int toastCriticalTime: 10000
     readonly property int easing: Easing.OutCubic
 }

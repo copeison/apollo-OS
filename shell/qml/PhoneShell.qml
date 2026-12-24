@@ -7,8 +7,8 @@ import "components"
 import "pages"
 
 // The shell UI (PhoneShell: "Shell" clashes with a QtWayland.Compositor type): status bar, two
-// pages (Start | all apps, components/Pager), the app window layer, the on-screen keyboard and the
-// navigation bar. Used by Main.qml (compositor on the phone) and Preview.qml (desktop window).
+// pages (Start | all apps, components/Pager), the app window layer, the on-screen keyboard, the
+// navigation bar, and notifications: toasts and the action center pulled down from the status bar. Used by Main.qml (compositor on the phone) and Preview.qml (desktop window).
 Rectangle {
     id: shell
     color: Theme.background
@@ -105,6 +105,7 @@ Rectangle {
     // pages slide back; on Start it scrolls to the top
     function showStart() {
         Qt.inputMethod.hide()
+        actionCenter.close()
         if (appLayer.state === "shown" || startScreen.leaving || appList.leaving) {
             appLayer.state = ""
             current = -1
@@ -137,12 +138,35 @@ Rectangle {
             appList.focusSearch()
     }
     function back() {
-        if (keyboardShown)
+        if (actionCenter.isOpen)
+            actionCenter.close()
+        else if (keyboardShown)
             Qt.inputMethod.hide()
         else if (current >= 0)
             windows[current].toplevel.sendClose()
         else if (pager.currentIndex !== 0)
             showStart()
+    }
+
+    // ---- notifications ----
+    // a tapped notification: its "default" action if it has one (the app shows itself), and the
+    // app's window if it has one open, else the app is started
+    function openNotification(n) {
+        actionCenter.close()
+        const hasDefault = n.actions && n.actions.indexOf("default") >= 0 && n.actions.indexOf("default") % 2 === 0
+        if (hasDefault)
+            Notifications.invokeAction(n.id, "default")
+        else
+            Notifications.dismiss(n.id)
+        const i = windows.findIndex(w => w.toplevel.appId && w.toplevel.appId + ".desktop" === n.desktopEntry)
+        if (i >= 0)
+            showWindow(i)
+        else if (!hasDefault && n.desktopEntry)
+            launch(AppModel.get(n.desktopEntry))
+    }
+    Connections {
+        target: Notifications
+        function onPosted(notification) { toast.show(notification) }
     }
 
     // ---- on-screen keyboard ----
@@ -181,7 +205,39 @@ Rectangle {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        z: 3
+        z: 5
+    }
+    // pull the action center down from the status bar
+    Item {
+        anchors.fill: statusBar
+        z: 7
+        DragHandler {
+            target: null
+            xAxis.enabled: false
+            onTranslationChanged: if (active) actionCenter.dragTo(translation.y / actionCenter.height)
+            onActiveChanged: if (!active) actionCenter.release(centroid.velocity.y)
+        }
+    }
+    ActionCenter {
+        id: actionCenter
+        anchors.top: statusBar.bottom
+        anchors.bottom: navBar.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        z: 4
+        wifiUp: statusBar.wifiUp
+        onNotificationActivated: (n) => shell.openNotification(n)
+        onWifiToggled: Launcher.launch("nmcli radio wifi " + (wifiUp ? "off" : "on"))
+    }
+    Toast {
+        id: toast
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        z: 6
+        onActivated: (n) => shell.openNotification(n)
+        onDismissed: (n) => Notifications.dismiss(n.id)
+        onFinished: (n) => Notifications.toastFinished(n.id)
     }
 
     Item {
