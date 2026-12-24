@@ -1,4 +1,5 @@
 import QtQuick
+import Ginna.Shell
 
 // Settings home: the categories.
 SettingsPage {
@@ -9,7 +10,7 @@ SettingsPage {
     SettingsLink {
         glyph: "wifi"
         title: "Network & wireless"
-        detail: "Wi-Fi"
+        detail: !Wifi.enabled ? "Wi-Fi off" : Wifi.connectedSsid.length ? "Wi-Fi: " + Wifi.connectedSsid : "Wi-Fi on, not connected"
         onClicked: home.open("NetworkPage")
     }
     SettingsLink {

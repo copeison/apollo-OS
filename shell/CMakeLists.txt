@@ -43,12 +43,15 @@ qt_add_qml_module(ginna-shell
         src/device/systeminfo.h src/device/systeminfo.cpp
         src/system/timesettings.h src/system/timesettings.cpp
         src/system/localesettings.h src/system/localesettings.cpp
+        src/network/wifinetwork.h
+        src/network/wifinetworkmodel.h src/network/wifinetworkmodel.cpp
+        src/network/wifimanager.h src/network/wifimanager.cpp
 )
 
 # src/ for our own includes ("apps/appmodel.h"); the type folders because qmltyperegistrar includes
 # the QML type headers by file name
 target_include_directories(ginna-shell PRIVATE src src/apps src/launcher src/session
-    src/notifications src/device src/system)
+    src/notifications src/device src/system src/network)
 target_link_libraries(ginna-shell PRIVATE Qt6::Gui Qt6::Qml Qt6::Quick Qt6::DBus
     Qt6::GuiPrivate)  # QPlatformScreen::setPowerState (Display)
 target_compile_options(ginna-shell PRIVATE -Wall -Wextra)

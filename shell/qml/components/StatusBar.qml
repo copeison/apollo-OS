@@ -1,4 +1,5 @@
 import QtQuick
+import Ginna.Shell
 
 import "../style"
 
@@ -12,14 +13,7 @@ Rectangle {
     // over a full-screen background (the lock screen): no bar of its own
     property bool overlay: false
 
-    property bool wifiUp: false
-
-    function readFile(path) {
-        const xhr = new XMLHttpRequest()
-        xhr.open("GET", "file://" + path, false)
-        try { xhr.send() } catch (e) { return "" }
-        return xhr.responseText.trim()
-    }
+    readonly property bool wifiUp: Wifi.status === "connected"
 
     Timer {
         interval: 1000
@@ -28,7 +22,6 @@ Rectangle {
         triggeredOnStart: true
         onTriggered: {
             clock.text = Qt.formatTime(new Date(), Theme.timeFormat)
-            bar.wifiUp = bar.readFile("/sys/class/net/wlan0/operstate") === "up"
         }
     }
 

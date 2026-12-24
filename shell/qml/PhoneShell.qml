@@ -294,9 +294,9 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         z: 4
-        wifiUp: statusBar.wifiUp
+        wifiUp: Wifi.enabled
         onNotificationActivated: (n) => shell.openNotification(n)
-        onWifiToggled: Launcher.launch("nmcli radio wifi " + (wifiUp ? "off" : "on"))
+        onWifiToggled: Wifi.enabled = !Wifi.enabled
     }
     LockScreen {
         id: lockScreen
