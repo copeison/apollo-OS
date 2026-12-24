@@ -68,6 +68,17 @@ Flickable {
         launchTimer.restart()
     }
     function reset() { leaving = false; tappedIndex = -1 }
+
+    // unlocking: the tiles wait edge-on while locked, then swing in row by row from the top
+    property bool hiddenForLock: false
+    signal enterRequested()
+    function hideForLock() { hiddenForLock = true }
+    function enterFromLock() {
+        if (!hiddenForLock)
+            return
+        hiddenForLock = false
+        enterRequested()
+    }
     function scrollToTop() { scrollAnim.to = 0; scrollAnim.restart() }
     NumberAnimation {
         id: scrollAnim
@@ -121,12 +132,36 @@ Flickable {
                     const tc = start.cells[start.tappedIndex]
                     return index === start.tappedIndex ? 6 : Math.min(5, Math.abs(cell.row - tc.row))
                 }
-                transform: Rotation {
-                    id: swing
-                    origin.x: -t.x - grid.x
-                    origin.y: t.height / 2
-                    axis { x: 0; y: 1; z: 0 }
-                    angle: 0
+                transform: [
+                    Rotation {
+                        id: swing
+                        origin.x: -t.x - grid.x
+                        origin.y: t.height / 2
+                        axis { x: 0; y: 1; z: 0 }
+                        angle: 0
+                    },
+                    // the unlock entrance, around the same edge: edge-on (unseen) while locked
+                    Rotation {
+                        id: entrance
+                        origin.x: -t.x - grid.x
+                        origin.y: t.height / 2
+                        axis { x: 0; y: 1; z: 0 }
+                        angle: start.hiddenForLock ? 90 : 0
+                    }
+                ]
+                SequentialAnimation {
+                    id: enterAnim
+                    PropertyAction { target: entrance; property: "angle"; value: 90 }
+                    PauseAnimation { duration: Math.min(t.cell.row, 8) * 50 }
+                    NumberAnimation {
+                        target: entrance; property: "angle"; to: 0
+                        duration: 400
+                        easing.type: Easing.OutCubic
+                    }
+                }
+                Connections {
+                    target: start
+                    function onEnterRequested() { enterAnim.restart() }
                 }
                 states: State {
                     name: "away"
@@ -165,8 +200,8 @@ Flickable {
         y: grid.y + grid.height + 16
         width: allLabel.width + 40
         height: 40
-        opacity: start.leaving ? 0 : 1
-        Behavior on opacity { NumberAnimation { duration: Theme.durationFast } }
+        opacity: start.leaving || start.hiddenForLock ? 0 : 1
+        Behavior on opacity { NumberAnimation { duration: Theme.durationNormal } }
         Text {
             id: allLabel
             anchors.right: arrow.left

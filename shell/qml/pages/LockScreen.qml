@@ -15,11 +15,15 @@ Item {
     property bool locked: true
     property real lift: 0           // 0: covering the screen, 1: gone above it
     signal unlocked()
+    // it is going away: as the sheet starts its last lift, or as the PIN is accepted
+    signal unlocking()
 
     // when it was locked (ms since the epoch); 0: since the shell started, so always ask
     property real lockedAt: 0
     // the PIN pad / password box is up
     property bool asking: false
+    // this swipe will ask for it: the sheet then uncovers the PIN pad's background, not Start
+    property bool willAsk: false
     readonly property bool wantsKeyboard: asking && SignIn.mode === "password"
     property string wrongMessage: ""
 
@@ -37,6 +41,9 @@ Item {
     function requestUnlock() {
         if (!locked || asking)
             return
+        willAsk = needsCredential()
+        if (!willAsk)
+            unlocking()
         liftAnimation.to = 1
         liftAnimation.restart()
     }
@@ -48,6 +55,7 @@ Item {
         return Date.now() - lockedAt > SignIn.graceMinutes * 60000
     }
     function finishUnlock() {
+        unlocking()
         Qt.inputMethod.hide()
         asking = false
         wrongMessage = ""
@@ -104,17 +112,19 @@ Item {
         NumberAnimation { target: lock; property: "lift"; to: 0; duration: 350; easing.type: Easing.OutBounce }
     }
 
-    // under the sheet: uncovered as it lifts
+    // under the sheet, when a PIN or password will be asked for: the PIN pad or password box,
+    // uncovered as it lifts (without one the sheet uncovers Start itself)
     Rectangle {
         anchors.fill: parent
-        visible: lock.lift > 0
+        visible: lock.asking || (lock.willAsk && lock.lift > 0)
         color: Theme.background
 
         CredentialEntry {
             id: credential
             anchors.fill: parent
             anchors.topMargin: Theme.statusBarHeight
-            visible: lock.asking
+            // uncovered by the swipe already, so nothing behind the lock shows first
+            visible: lock.asking || lock.willAsk
             mode: SignIn.mode === "password" ? "password" : "pin"
             title: mode === "pin" ? "Enter PIN" : "Enter password"
             autoLength: mode === "pin" ? SignIn.pinLength : 0
@@ -222,6 +232,7 @@ Item {
             nudge.stop()
             startY = lastY = mouse.y
             lastTime = Date.now()
+            lock.willAsk = lock.needsCredential()
             velocity = 0
             dragging = false
         }
@@ -242,6 +253,8 @@ Item {
                 return
             }
             liftAnimation.to = velocity < -500 || lock.lift > 0.3 ? 1 : 0
+            if (liftAnimation.to === 1 && !lock.willAsk)
+                lock.unlocking()
             liftAnimation.restart()
         }
         onCanceled: {

@@ -51,6 +51,9 @@ Rectangle {
         savePins()
     }
     Component.onCompleted: {
+        // it starts locked: Start enters with the first unlock too
+        if (lockScreen.locked)
+            startScreen.hideForLock()
         Display.idleTimeout = displaySettings.timeout
         Theme.clock24 = timeSettings.clock24
         Theme.accentName = settings.accent
@@ -194,6 +197,7 @@ Rectangle {
         Qt.inputMethod.hide()
         actionCenter.close()
         lockScreen.lockNow()
+        startScreen.hideForLock()
     }
     Connections {
         target: PowerKey
@@ -325,6 +329,7 @@ Rectangle {
         // the desktop preview starts unlocked
         locked: !Session.previewMode
         onUnlocked: {
+            startScreen.enterFromLock()
             if (shell.pendingNotification) {
                 const n = shell.pendingNotification
                 shell.pendingNotification = null
