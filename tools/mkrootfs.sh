@@ -53,7 +53,7 @@ install -Dm644 "$AMP_CFG" "$R/usr/lib/firmware/qcom/msm8953/motorola/ginna/aw882
 install -Dm644 -t "$R/usr/share/alsa/ucm2/conf.d/motorola-ginna" "$ROOT"/rootfs/alsa-ucm/motorola-ginna/*.conf
 
 # WirePlumber: 16-bit to the sound card (it plays 24-bit as silence)
-install -Dm644 -t "$R/etc/wireplumber/wireplumber.conf.d" "$ROOT"/rootfs/wireplumber/51-ginna-alsa.conf
+install -Dm644 -t "$R/etc/wireplumber/wireplumber.conf.d" "$ROOT"/rootfs/wireplumber/*.conf
 
 echo ginna > "$R/etc/hostname"
 cat > "$R/etc/fstab" <<EOF

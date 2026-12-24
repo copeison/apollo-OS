@@ -21,6 +21,12 @@ int toLevel(const pa_cvolume &volume)
 
 QString outputOf(const pa_sink_info *info)
 {
+    // a Bluetooth sink (bluez_output.<address>.<profile>) has no port that says so
+    if (const char *api = pa_proplist_gets(info->proplist, PA_PROP_DEVICE_API);
+        api && qstrcmp(api, "bluez5") == 0)
+        return QStringLiteral("bluetooth");
+    if (qstrncmp(info->name, "bluez_output.", 13) == 0)
+        return QStringLiteral("bluetooth");
     if (!info->active_port)
         return {};
     // UCM ports are named after the profile's devices ("[Out] Speaker")
@@ -111,7 +117,7 @@ void Volume::contextState(pa_context *context, void *self)
         // PipeWire went away: start over from the Qt thread
         QMetaObject::invokeMethod(v, [v] {
             v->disconnectFromServer();
-            v->update(false, v->m_level, v->m_muted, {});
+            v->update(false, v->m_level, v->m_muted, {}, {});
             v->m_reconnect.start();
         }, Qt::QueuedConnection);
         break;
@@ -134,7 +140,7 @@ void Volume::serverInfo(pa_context *context, const pa_server_info *info, void *s
 {
     auto *v = static_cast<Volume *>(self);
     if (!info || !info->default_sink_name) {
-        QMetaObject::invokeMethod(v, [v] { v->update(false, v->m_level, v->m_muted, {}); },
+        QMetaObject::invokeMethod(v, [v] { v->update(false, v->m_level, v->m_muted, {}, {}); },
                                   Qt::QueuedConnection);
         return;
     }
@@ -152,6 +158,7 @@ void Volume::sinkInfo(pa_context *context, const pa_sink_info *info, int eol, vo
     const int level = toLevel(info->volume);
     const bool muted = info->mute;
     const QString output = outputOf(info);
+    const QString outputName = QString::fromUtf8(info->description);
     // a level asked for before the sink was known
     if (v->m_pending >= 0) {
         pa_cvolume volume;
@@ -160,18 +167,23 @@ void Volume::sinkInfo(pa_context *context, const pa_sink_info *info, int eol, vo
                                                               nullptr, nullptr));
         v->m_pending = -1;
     }
-    QMetaObject::invokeMethod(v, [v, level, muted, output] { v->update(true, level, muted, output); },
-                              Qt::QueuedConnection);
+    QMetaObject::invokeMethod(v, [v, level, muted, output, outputName] {
+            v->update(true, level, muted, output, outputName);
+        },
+        Qt::QueuedConnection);
 }
 
-void Volume::update(bool available, int level, bool muted, const QString &output)
+void Volume::update(bool available, int level, bool muted, const QString &output,
+                    const QString &outputName)
 {
-    if (available == m_available && level == m_level && muted == m_muted && output == m_output)
+    if (available == m_available && level == m_level && muted == m_muted && output == m_output
+        && outputName == m_outputName)
         return;
     m_available = available;
     m_level = level;
     m_muted = muted;
     m_output = output;
+    m_outputName = outputName;
     emit changed();
 }
 
@@ -188,8 +200,9 @@ void Volume::setLevel(int level)
     pa_operation_unref(pa_context_set_sink_volume_by_name(m_context, m_sink.constData(), &volume,
                                                           nullptr, nullptr));
     // show it at once; the sink's change event confirms it
-    QMetaObject::invokeMethod(this, [this, level] { update(m_available, level, m_muted, m_output); },
-                              Qt::QueuedConnection);
+    QMetaObject::invokeMethod(
+        this, [this, level] { update(m_available, level, m_muted, m_output, m_outputName); },
+        Qt::QueuedConnection);
 }
 
 void Volume::setMuted(bool muted)
@@ -199,8 +212,9 @@ void Volume::setMuted(bool muted)
         return;
     pa_operation_unref(pa_context_set_sink_mute_by_name(m_context, m_sink.constData(), muted,
                                                         nullptr, nullptr));
-    QMetaObject::invokeMethod(this, [this, muted] { update(m_available, m_level, muted, m_output); },
-                              Qt::QueuedConnection);
+    QMetaObject::invokeMethod(
+        this, [this, muted] { update(m_available, m_level, muted, m_output, m_outputName); },
+        Qt::QueuedConnection);
 }
 
 void Volume::step(int direction)

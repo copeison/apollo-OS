@@ -63,7 +63,8 @@ SettingsPage {
         Text {
             text: Volume.output === "headphones" ? "headphones"
                 : Volume.output === "earpiece" ? "earpiece"
-                : Volume.output === "speaker" ? "speaker" : "—"
+                : Volume.output === "speaker" ? "speaker"
+                : Volume.output === "bluetooth" ? (Volume.outputName || "Bluetooth audio") : "—"
             color: Theme.accent
             font.family: Theme.fontRegular
             font.pixelSize: Theme.fontCaption + 1

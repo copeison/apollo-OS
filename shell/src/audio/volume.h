@@ -24,8 +24,11 @@ class Volume : public QObject
     // 0..100
     Q_PROPERTY(int level READ level WRITE setLevel NOTIFY changed)
     Q_PROPERTY(bool muted READ isMuted WRITE setMuted NOTIFY changed)
-    // what plays the sound: "speaker", "headphones", "earpiece" or "" (from the sink's port)
+    // what plays the sound: "speaker", "headphones", "earpiece", "bluetooth" or ""
+    // (from the sink's port, or its API for Bluetooth)
     Q_PROPERTY(QString output READ output NOTIFY changed)
+    // the sink's own name, e.g. the Bluetooth device's
+    Q_PROPERTY(QString outputName READ outputName NOTIFY changed)
 
 public:
     explicit Volume(QObject *parent = nullptr);
@@ -37,6 +40,7 @@ public:
     bool isMuted() const { return m_muted; }
     void setMuted(bool muted);
     QString output() const { return m_output; }
+    QString outputName() const { return m_outputName; }
 
     // one volume key step (QML: Volume.step(+1) / step(-1)); unmutes when going up
     Q_INVOKABLE void step(int direction);
@@ -55,7 +59,8 @@ private:
     void connectToServer();
     void disconnectFromServer();
     // on the Qt thread: what the PulseAudio thread found
-    void update(bool available, int level, bool muted, const QString &output);
+    void update(bool available, int level, bool muted, const QString &output,
+                const QString &outputName);
 
     pa_threaded_mainloop *m_loop = nullptr;
     pa_context *m_context = nullptr;
@@ -65,6 +70,7 @@ private:
     int m_level = 0;
     bool m_muted = false;
     QString m_output;
+    QString m_outputName;
     QByteArray m_sink;    // the default sink's name (PulseAudio thread)
     int m_channels = 2;   // its channel count (PulseAudio thread)
     int m_pending = -1;   // a level set before the sink was known

@@ -57,6 +57,7 @@ Item {
             Text {
                 text: Volume.output === "headphones" ? "headphones volume"
                     : Volume.output === "earpiece" ? "earpiece volume"
+                    : Volume.output === "bluetooth" ? "bluetooth volume"
                     : "media + apps volume"
                 color: Theme.foreground
                 font.family: Theme.fontRegular
@@ -81,7 +82,8 @@ Item {
                         width: 22
                         height: 22
                         name: Volume.muted ? "mute"
-                            : Volume.output === "headphones" ? "headphones" : "volume"
+                            : Volume.output === "headphones" || Volume.output === "bluetooth"
+                                ? "headphones" : "volume"
                         color: Volume.muted ? Theme.background : Theme.foreground
                     }
                     MouseArea {
