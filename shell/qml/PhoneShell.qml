@@ -22,6 +22,11 @@ Rectangle {
         property string accent: "cobalt"
     }
     Settings {
+        id: timeSettings
+        category: "time"
+        property bool clock24: false
+    }
+    Settings {
         id: displaySettings
         category: "display"
         property int timeout: Theme.screenTimeout
@@ -47,6 +52,7 @@ Rectangle {
     }
     Component.onCompleted: {
         Display.idleTimeout = displaySettings.timeout
+        Theme.clock24 = timeSettings.clock24
         Theme.accentName = settings.accent
         try { pins = JSON.parse(settings.pins) } catch (e) { pins = [] }
         if (!pins.length) {

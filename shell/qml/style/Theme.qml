@@ -15,6 +15,10 @@ QtObject {
     property string accentName: "cobalt"
     readonly property color accent: accents[accentName]
 
+    // clock: 12-hour ("8:20", no am/pm, as on Windows Phone) or 24-hour (Settings > Date & time)
+    property bool clock24: false
+    readonly property string timeFormat: clock24 ? "HH:mm" : "h:mm"
+
     readonly property color background: "#000000"
     readonly property color foreground: "#ffffff"
     readonly property color subtle: "#99ffffff"      // secondary text

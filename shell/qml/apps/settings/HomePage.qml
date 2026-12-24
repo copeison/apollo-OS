@@ -19,6 +19,18 @@ SettingsPage {
         onClicked: home.open("DisplayPage")
     }
     SettingsLink {
+        glyph: "clock"
+        title: "Date & time"
+        detail: "Time zone, 24-hour clock, automatic time"
+        onClicked: home.open("TimePage")
+    }
+    SettingsLink {
+        glyph: "globe"
+        title: "Region & language"
+        detail: "Language and formats for apps"
+        onClicked: home.open("LocalePage")
+    }
+    SettingsLink {
         glyph: "palette"
         title: "Personalization"
         detail: "Accent color"

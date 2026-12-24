@@ -18,6 +18,11 @@ done
 echo "ginna-firstboot: upgrade + $(list $L/packages.txt | tr '\n' ' ')"
 pacman -Su --noconfirm --needed $(list $L/packages.txt)
 
+echo "ginna-firstboot: locales"
+list $L/locales.txt | sed 's/$/ UTF-8/' > /etc/locale.gen
+locale-gen
+echo "LANG=$(list $L/locales.txt | head -n1)" > /etc/locale.conf
+
 # the phone user: GPU and display (video), touch and keys (input), NetworkManager (network,
 # rules.d/50-ginna-network.rules)
 usermod -aG video,input,network alarm

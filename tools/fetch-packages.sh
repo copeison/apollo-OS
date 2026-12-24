@@ -48,7 +48,7 @@ while read -r u; do
 	cp "$C/$f" "$C/$f.sig" "$R/var/cache/pacman/pkg/"
 done < "$W/urls.txt"
 cp "$W"/db/sync/*.db "$R/var/lib/pacman/sync/"
-for l in packages.txt packages-remove.txt services.txt; do
+for l in packages.txt packages-remove.txt services.txt locales.txt; do
 	install -m644 "$TOP/rootfs/$l" "$R/usr/share/ginna/$l"
 done
 echo "fetch-packages: $(wc -l < "$W/urls.txt") packages staged ($(du -sh "$R/var/cache/pacman/pkg" | cut -f1))"

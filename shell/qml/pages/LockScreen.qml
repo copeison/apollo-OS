@@ -114,7 +114,7 @@ Item {
         triggeredOnStart: true
         onTriggered: {
             const now = new Date()
-            time.text = Qt.formatTime(now, "h:mm")
+            time.text = Qt.formatTime(now, Theme.timeFormat)
             date.text = Qt.formatDate(now, "dddd, MMMM d")
         }
     }

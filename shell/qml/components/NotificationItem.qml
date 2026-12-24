@@ -77,7 +77,7 @@ Item {
                     id: when
                     anchors.right: parent.right
                     anchors.baseline: title.baseline
-                    text: Qt.formatTime(item.postedAt, "h:mm")
+                    text: Qt.formatTime(item.postedAt, Theme.timeFormat)
                     color: Theme.subtle
                     font.family: Theme.fontRegular
                     font.pixelSize: Theme.fontCaption

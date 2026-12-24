@@ -96,6 +96,7 @@ install -m644 "$ROOT/dl/selawik/LICENSE.txt" "$R/usr/share/licenses/selawik/"
 # the shell service (the ginna-shell binary itself is built on the phone for now: tools/shell-deploy.sh)
 install -m644 "$ROOT/rootfs/ginna-shell/ginna-shell.service" "$R/etc/systemd/system/"
 install -Dm644 "$ROOT/rootfs/ginna-shell/90-ginna-backlight.rules" "$R/etc/udev/rules.d/90-ginna-backlight.rules"
+install -Dm644 "$ROOT/rootfs/ginna-shell/50-ginna-settings.rules" "$R/etc/polkit-1/rules.d/50-ginna-settings.rules"
 
 # distro packages (rootfs/packages.txt): staged here, installed offline by ginna-firstboot
 "$ROOT/tools/fetch-packages.sh" "$R"

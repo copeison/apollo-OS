@@ -27,7 +27,7 @@ Rectangle {
         repeat: true
         triggeredOnStart: true
         onTriggered: {
-            clock.text = Qt.formatTime(new Date(), "h:mm")
+            clock.text = Qt.formatTime(new Date(), Theme.timeFormat)
             bar.wifiUp = bar.readFile("/sys/class/net/wlan0/operstate") === "up"
         }
     }
