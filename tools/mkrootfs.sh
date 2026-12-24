@@ -49,6 +49,9 @@ done
 AMP_CFG="${AMP_CFG:-$HOME/Documents/wp10eold/backup/extracted/vendor_a/firmware/aw882xx_spk_reg.bin}"
 install -Dm644 "$AMP_CFG" "$R/usr/lib/firmware/qcom/msm8953/motorola/ginna/aw882xx_spk_reg.bin"
 
+# ALSA UCM profile of the sound card (speaker, earpiece, headphones, mics) for PipeWire
+install -Dm644 -t "$R/usr/share/alsa/ucm2/conf.d/motorola-ginna" "$ROOT"/rootfs/alsa-ucm/motorola-ginna/*.conf
+
 echo ginna > "$R/etc/hostname"
 cat > "$R/etc/fstab" <<EOF
 /dev/dm-0  /  ext4  rw,noatime,x-systemd.growfs  0 1
