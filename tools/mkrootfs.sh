@@ -134,7 +134,9 @@ DHCPServer=yes
 
 [DHCPServer]
 PoolOffset=10
-PoolSize=10
+PoolSize=100
+# the PC end of the gadget gets a new random MAC every boot: leases kept across boots fill the pool
+PersistLeases=runtime
 EmitDNS=no
 EmitRouter=no
 EOF
