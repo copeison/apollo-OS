@@ -18,9 +18,11 @@ namespace {
 // the PMI632 vibrator (pm8xxx-vibrator)
 constexpr const char *deviceName = "pm8xxx_vib_ffmemless";
 
-// pulse lengths: the coin motor needs ~20 ms to spin up before a pulse can be felt
-constexpr int keyPressMs = 22;
-constexpr int navPressMs = 30;
+// pulse lengths: the coin motor needs a few tens of ms to spin up, and the kernel driver switches
+// it from a work item, so a pulse much shorter than this can end before it starts (2026-12-24:
+// 22/30 ms felt spotty and weak)
+constexpr int keyPressMs = 40;
+constexpr int navPressMs = 55;
 
 const QString keyboardKey = QStringLiteral("haptics/keyboard");
 const QString navKeysKey = QStringLiteral("haptics/navKeys");
