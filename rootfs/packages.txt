@@ -27,6 +27,11 @@ pipewire-alsa
 pipewire-pulse
 wireplumber
 
+# Bluetooth (the WCN3660B's, btqcomsmd): BlueZ; bluetoothctl/btmgmt for debugging.
+# Audio over it: PipeWire's bluez5 plugin (pipewire-audio, already installed)
+bluez
+bluez-utils
+
 # GPU test tools
 mesa-utils
 glmark2

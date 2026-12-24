@@ -1,2 +1,3 @@
 # systemd units enabled (and started) by ginna-firstboot once the packages are installed
 NetworkManager.service
+bluetooth.service

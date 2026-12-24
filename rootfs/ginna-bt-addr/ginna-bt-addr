@@ -1,0 +1,16 @@
+#!/bin/sh
+# ginna-bt-addr: give the WCN3660B's Bluetooth (hci0, btqcomsmd) the phone's factory address.
+# btqcomsmd only takes one from the DT (local-bd-address), which we don't have, so hci0 stays an
+# "unconfigured controller" that BlueZ does not show. Motorola's LK passes the factory address as
+# androidboot.btmacaddr in its bootargs (in /chosen/bootargs, like the Wi-Fi one, see
+# ginna-wifi-mac). Fallback: a stable address from the machine id.
+ADDR=$(tr '\0 ' '\n\n' < /proc/device-tree/chosen/bootargs 2>/dev/null |
+	sed -n 's/^androidboot\.btmacaddr=//p' | head -n1 | cut -d, -f1)
+if ! echo "$ADDR" | grep -qE '^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$'; then
+	H=$(sha256sum /etc/machine-id | cut -c1-10)
+	ADDR=$(echo "02$H" | sed -E 's/(..)/\1:/g; s/:$//')
+fi
+
+# only while it is still unconfigured (setting it again would restart the firmware for nothing)
+btmgmt config 2>/dev/null | grep -q 'missing options: public-address' || exit 0
+exec btmgmt --index 0 public-addr "$ADDR"

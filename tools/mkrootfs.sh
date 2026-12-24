@@ -100,6 +100,11 @@ install -Dm644 "$ROOT/rootfs/polkit/50-ginna-power.rules" "$R/etc/polkit-1/rules
 # (NetworkManager leaves usb0 to systemd-networkd)
 install -m755 "$ROOT/rootfs/ginna-wifi-mac/ginna-wifi-mac" "$R/usr/local/bin/"
 install -Dm644 "$ROOT/rootfs/ginna-wifi-mac/90-ginna-wifi-mac.rules" "$R/etc/udev/rules.d/90-ginna-wifi-mac.rules"
+# Bluetooth: factory address from the LK bootargs onto hci0 (BlueZ comes from packages.txt)
+install -m755 "$ROOT/rootfs/ginna-bt-addr/ginna-bt-addr" "$R/usr/local/bin/"
+install -m644 "$ROOT/rootfs/ginna-bt-addr/ginna-bt-addr.service" "$R/etc/systemd/system/"
+mkdir -p "$R/etc/systemd/system/sys-subsystem-bluetooth-devices-hci0.device.wants"
+ln -sf /etc/systemd/system/ginna-bt-addr.service "$R/etc/systemd/system/sys-subsystem-bluetooth-devices-hci0.device.wants/ginna-bt-addr.service"
 install -Dm644 "$ROOT/rootfs/networkmanager/10-ginna.conf" "$R/etc/NetworkManager/conf.d/10-ginna.conf"
 install -Dm644 "$ROOT/rootfs/networkmanager/50-ginna-network.rules" "$R/etc/polkit-1/rules.d/50-ginna-network.rules"
 
