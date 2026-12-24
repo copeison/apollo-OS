@@ -5,7 +5,7 @@ import QtQuick.VirtualKeyboard.Settings
 import "../style"
 
 // The on-screen keyboard: Qt Virtual Keyboard with the ginna style (import/QtQuick/VirtualKeyboard/
-// Styles/ginna). It slides up from its bottom edge while a text field wants input, the shell's own
+// Styles/ginna) and our layouts (keyboard/layouts). It slides up from its bottom edge while a text field wants input, the shell's own
 // or an app's (through text-input). Place it on top of the navigation bar, which hides it when it
 // is down (it is not clipped: the key preview of the top row reaches above it); shown is the
 // target state, for layout that should not follow the slide; visibleHeight follows it.
@@ -27,6 +27,7 @@ Item {
 
     Component.onCompleted: {
         VirtualKeyboardSettings.styleName = "ginna"
+        VirtualKeyboardSettings.layoutPath = Qt.resolvedUrl("../keyboard/layouts")
         VirtualKeyboardSettings.activeLocales = ["en_US"]
     }
 }
