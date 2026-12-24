@@ -59,10 +59,36 @@ Item {
         y: -height * (1 - center.openness)
         color: Theme.actionCenterBackground
 
-        // the panel's own background swallows touches its controls do not take
+        // the panel's background: takes the touches its controls do not, and a swipe up anywhere on
+        // it closes the center like the handle at the bottom
         MouseArea {
+            id: background
             anchors.fill: parent
             preventStealing: true
+            property real startY: 0
+            property real lastY: 0
+            property real lastTime: 0
+            property real velocity: 0
+            property bool dragging: false
+            onPressed: (mouse) => {
+                startY = lastY = mouse.y
+                lastTime = Date.now()
+                velocity = 0
+                dragging = false
+            }
+            onPositionChanged: (mouse) => {
+                const now = Date.now()
+                if (now > lastTime)
+                    velocity = (mouse.y - lastY) / (now - lastTime) * 1000
+                lastY = mouse.y
+                lastTime = now
+                if (!dragging && startY - mouse.y > 12)
+                    dragging = true
+                if (dragging)
+                    center.dragTo(1 + Math.min(0, mouse.y - startY) / panel.height)
+            }
+            onReleased: if (dragging) center.release(velocity)
+            onCanceled: if (dragging) center.release(0)
         }
 
         Text {
@@ -126,7 +152,8 @@ Item {
         ListView {
             id: list
             anchors.top: listHeader.bottom
-            anchors.bottom: handle.top
+            // only as tall as its notifications: the space below is the panel's (swipe up to close)
+            height: Math.min(contentHeight, handle.y - y)
             width: parent.width
             clip: true
             model: Notifications

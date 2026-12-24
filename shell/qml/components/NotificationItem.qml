@@ -20,7 +20,7 @@ Item {
         width: parent.width
         height: parent.height
         Behavior on x {
-            enabled: !swipe.active
+            enabled: !area.drag.active
             NumberAnimation {
                 duration: Theme.durationFast
                 easing.type: Theme.easing
@@ -31,7 +31,7 @@ Item {
         Rectangle {
             anchors.fill: parent
             color: Theme.pressed
-            visible: tap.pressed
+            visible: area.pressed && !area.drag.active
         }
         Column {
             id: column
@@ -76,17 +76,26 @@ Item {
                 font.pixelSize: Theme.fontCaption + 1
             }
         }
-        TapHandler {
-            id: tap
-            onTapped: item.activated()
-        }
-        DragHandler {
-            id: swipe
-            target: null
-            xAxis.enabled: true
-            yAxis.enabled: false
-            onTranslationChanged: content.x = Math.max(0, translation.x)
-            onActiveChanged: if (!active) content.x = content.x > item.width / 3 ? item.width : 0
+        // a MouseArea, not pointer handlers: inside the action center's ListView it shares the touch
+        // properly (sideways: this swipe; up and down: the list scrolls)
+        MouseArea {
+            id: area
+            anchors.fill: parent
+            drag.target: content
+            drag.axis: Drag.XAxis
+            drag.minimumX: 0
+            drag.maximumX: item.width
+            drag.threshold: 12
+            onClicked: item.activated()
+            onReleased: {
+                if (!drag.active && content.x === 0)
+                    return
+                const target = content.x > item.width / 3 ? item.width : 0
+                if (target === item.width && content.x >= item.width)
+                    item.dismissed()    // already off: there is nothing left to animate
+                else
+                    content.x = target
+            }
         }
     }
 }
