@@ -6,6 +6,9 @@ hardware findings: memory map, panel, touch protocol, eMMC/GPT rules, pstore deb
 ## Rules
 - Never write eMMC LBA 0-127 (Motorola HAB-signed GPT, rebuilt every boot) or firmware/EFS partitions.
 - The user runs all sudo/flash commands. Test with `fastboot boot` before flashing anything.
+  `fastboot boot` only tests the kernel: LK boots it with the DTB of the *flashed* boot partition,
+  not the one in the sent image (2026-12-24, ginna-2: new kernel ran with the old DT). Device tree
+  changes need `fastboot flash boot`; keep the previous image (out/boot.img) to flash back.
 
 ## Layout
 - kernel/  upstream Linux 7.4 + picked msm8953-mainline patches (cherry-pick -x) + ours, branch
