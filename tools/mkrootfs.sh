@@ -52,6 +52,9 @@ install -Dm644 "$AMP_CFG" "$R/usr/lib/firmware/qcom/msm8953/motorola/ginna/aw882
 # ALSA UCM profile of the sound card (speaker, earpiece, headphones, mics) for PipeWire
 install -Dm644 -t "$R/usr/share/alsa/ucm2/conf.d/motorola-ginna" "$ROOT"/rootfs/alsa-ucm/motorola-ginna/*.conf
 
+# WirePlumber: 16-bit to the sound card (it plays 24-bit as silence)
+install -Dm644 -t "$R/etc/wireplumber/wireplumber.conf.d" "$ROOT"/rootfs/wireplumber/51-ginna-alsa.conf
+
 echo ginna > "$R/etc/hostname"
 cat > "$R/etc/fstab" <<EOF
 /dev/dm-0  /  ext4  rw,noatime,x-systemd.growfs  0 1
