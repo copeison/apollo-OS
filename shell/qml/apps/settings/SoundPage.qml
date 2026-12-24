@@ -72,8 +72,16 @@ SettingsPage {
     Item { width: 1; height: 8 }
     WpButton {
         text: "play a test sound"
-        enabled: Volume.available
-        onClicked: Launcher.launch("pw-play " + Qt.resolvedUrl("../../sounds/chime.wav").toString().replace("file://", ""))
+        // one at a time: the chime is under a second long
+        enabled: Volume.available && !testPlaying.running
+        onClicked: {
+            Launcher.launch("pw-play " + Qt.resolvedUrl("../../sounds/chime.wav").toString().replace("file://", ""))
+            testPlaying.start()
+        }
+        Timer {
+            id: testPlaying
+            interval: 1000
+        }
     }
     Note {
         text: "The volume keys change this volume from anywhere. Plugging in headphones switches to them."
