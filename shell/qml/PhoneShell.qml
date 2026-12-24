@@ -229,7 +229,14 @@ Rectangle {
     // ---- notifications ----
     // a tapped notification: its "default" action if it has one (the app shows itself), and the
     // app's window if it has one open, else the app is started
+    property var pendingNotification: null
     function openNotification(n) {
+        // on the lock screen: unlock first (it may ask for the PIN), then open it
+        if (shell.locked) {
+            pendingNotification = n
+            lockScreen.requestUnlock()
+            return
+        }
         actionCenter.close()
         const hasDefault = n.actions && n.actions.indexOf("default") >= 0 && n.actions.indexOf("default") % 2 === 0
         if (hasDefault)
@@ -275,7 +282,8 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: navBar.top
-        z: 2
+        // over the lock screen while it asks for a password
+        z: lockScreen.wantsKeyboard ? 4.6 : 2
     }
 
     // ---- layout ----
@@ -316,6 +324,14 @@ Rectangle {
         z: 4.5
         // the desktop preview starts unlocked
         locked: !Session.previewMode
+        onUnlocked: {
+            if (shell.pendingNotification) {
+                const n = shell.pendingNotification
+                shell.pendingNotification = null
+                shell.openNotification(n)
+            }
+        }
+        onLockedChanged: if (locked) shell.pendingNotification = null
     }
     VolumeOverlay {
         id: volumeOverlay

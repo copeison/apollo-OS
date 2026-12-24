@@ -7,7 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # GuiPrivate (QPlatformScreen::setPowerState, src/device/display.cpp) ties the binary to the exact
 # Qt build: rebuild the shell after every Qt upgrade
 set(QT_NO_PRIVATE_MODULE_WARNING ON)
-find_package(Qt6 6.5 REQUIRED COMPONENTS Gui GuiPrivate Qml Quick DBus)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Gui GuiPrivate Qml Quick DBus Network)
 qt_standard_project_setup(REQUIRES 6.5)
 
 find_package(PkgConfig REQUIRED)
@@ -46,6 +46,7 @@ qt_add_qml_module(ginna-shell
         src/device/backlight.h src/device/backlight.cpp
         src/device/battery.h src/device/battery.cpp
         src/device/haptics.h src/device/haptics.cpp
+        src/security/signin.h src/security/signin.cpp
         src/device/systeminfo.h src/device/systeminfo.cpp
         src/system/timesettings.h src/system/timesettings.cpp
         src/system/localesettings.h src/system/localesettings.cpp
@@ -58,8 +59,8 @@ qt_add_qml_module(ginna-shell
 # src/ for our own includes ("apps/appmodel.h"); the type folders because qmltyperegistrar includes
 # the QML type headers by file name
 target_include_directories(ginna-shell PRIVATE src src/apps src/launcher src/session
-    src/notifications src/device src/system src/network src/audio)
-target_link_libraries(ginna-shell PRIVATE Qt6::Gui Qt6::Qml Qt6::Quick Qt6::DBus
+    src/notifications src/device src/system src/network src/audio src/security)
+target_link_libraries(ginna-shell PRIVATE Qt6::Gui Qt6::Qml Qt6::Quick Qt6::DBus Qt6::Network
     Qt6::GuiPrivate)  # QPlatformScreen::setPowerState (Display)
 target_compile_options(ginna-shell PRIVATE -Wall -Wextra)
 

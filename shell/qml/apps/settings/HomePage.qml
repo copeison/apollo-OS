@@ -33,6 +33,12 @@ SettingsPage {
         onClicked: home.open("BatteryPage")
     }
     SettingsLink {
+        glyph: "lock"
+        title: "Sign-in options"
+        detail: SignIn.mode === "pin" ? "PIN" : SignIn.mode === "password" ? "Password" : "No PIN or password"
+        onClicked: home.open("SignInPage")
+    }
+    SettingsLink {
         glyph: "clock"
         title: "Date & time"
         detail: "Time zone, 24-hour clock, automatic time"

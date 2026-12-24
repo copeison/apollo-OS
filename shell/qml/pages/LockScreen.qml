@@ -8,18 +8,74 @@ import "../components"
 // left, and the apps with notifications (icon and count) below. Swipe up to unlock: the screen
 // follows the finger and goes up if flicked or lifted far enough, else drops back; a tap nudges it
 // up a little to show how. The background is the accent colour until lock screen backgrounds
-// arrive.
+// arrive. With a PIN or password (SignIn) the lifted screen uncovers the PIN pad or password box,
+// unless the phone was locked for less than SignIn.graceMinutes.
 Item {
     id: lock
     property bool locked: true
     property real lift: 0           // 0: covering the screen, 1: gone above it
     signal unlocked()
 
+    // when it was locked (ms since the epoch); 0: since the shell started, so always ask
+    property real lockedAt: 0
+    // the PIN pad / password box is up
+    property bool asking: false
+    readonly property bool wantsKeyboard: asking && SignIn.mode === "password"
+    property string wrongMessage: ""
+
     function lockNow() {
         liftAnimation.stop()
         nudge.stop()
+        if (!locked)
+            lockedAt = Date.now()
+        asking = false
+        wrongMessage = ""
         lift = 0
         locked = true
+    }
+    // as if swiped up (a tapped notification on the lock screen)
+    function requestUnlock() {
+        if (!locked || asking)
+            return
+        liftAnimation.to = 1
+        liftAnimation.restart()
+    }
+    function needsCredential() {
+        if (SignIn.mode === "none")
+            return false
+        if (lockedAt === 0 || SignIn.graceMinutes === 0)
+            return true
+        return Date.now() - lockedAt > SignIn.graceMinutes * 60000
+    }
+    function finishUnlock() {
+        Qt.inputMethod.hide()
+        asking = false
+        wrongMessage = ""
+        locked = false
+        unlocked()
+    }
+    function cancelAsking() {
+        Qt.inputMethod.hide()
+        asking = false
+        wrongMessage = ""
+        liftAnimation.to = 0
+        liftAnimation.restart()
+    }
+
+    Connections {
+        target: SignIn
+        function onVerified(ok) {
+            if (!lock.asking)
+                return
+            if (ok) {
+                lock.finishUnlock()
+                return
+            }
+            lock.wrongMessage = SignIn.mode === "pin" ? "That PIN isn't right. Try again."
+                                                      : "That password isn't right. Try again."
+            credential.clear()
+            Haptics.vibrate(120)
+        }
     }
 
     visible: locked
@@ -32,9 +88,13 @@ Item {
         duration: Theme.durationNormal
         easing.type: Theme.easing
         onFinished: {
-            if (lock.lift >= 1) {
-                lock.locked = false
-                lock.unlocked()
+            if (lock.lift < 1 || lock.asking)
+                return
+            if (lock.needsCredential()) {
+                lock.asking = true
+                credential.begin()
+            } else {
+                lock.finishUnlock()
             }
         }
     }
@@ -42,6 +102,35 @@ Item {
         id: nudge
         NumberAnimation { target: lock; property: "lift"; to: 0.06; duration: 150; easing.type: Easing.OutCubic }
         NumberAnimation { target: lock; property: "lift"; to: 0; duration: 350; easing.type: Easing.OutBounce }
+    }
+
+    // under the sheet: uncovered as it lifts
+    Rectangle {
+        anchors.fill: parent
+        visible: lock.lift > 0
+        color: Theme.background
+
+        CredentialEntry {
+            id: credential
+            anchors.fill: parent
+            anchors.topMargin: Theme.statusBarHeight
+            visible: lock.asking
+            mode: SignIn.mode === "password" ? "password" : "pin"
+            title: mode === "pin" ? "Enter PIN" : "Enter password"
+            autoLength: mode === "pin" ? SignIn.pinLength : 0
+            busy: SignIn.busy
+            message: SignIn.waitSeconds > 0
+                     ? "Too many wrong tries. Try again in " + SignIn.waitSeconds + " seconds."
+                     : lock.wrongMessage
+            onSubmitted: (secret) => {
+                if (SignIn.waitSeconds > 0) {
+                    clear()
+                    return
+                }
+                SignIn.verify(secret)
+            }
+            onCancelled: lock.cancelAsking()
+        }
     }
 
     Item {
@@ -122,6 +211,7 @@ Item {
     // on the lock item, which does not move: the finger in a fixed frame
     MouseArea {
         anchors.fill: parent
+        enabled: !lock.asking
         property real startY: 0
         property real lastY: 0
         property real lastTime: 0

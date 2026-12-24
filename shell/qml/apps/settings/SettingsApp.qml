@@ -10,6 +10,9 @@ Rectangle {
     color: Theme.background
 
     function back() {
+        // a page with steps of its own (sign-in setup) goes back through them first
+        if (stack.currentItem && stack.currentItem.back && stack.currentItem.back())
+            return true
         if (stack.depth <= 1)
             return false
         stack.pop()
