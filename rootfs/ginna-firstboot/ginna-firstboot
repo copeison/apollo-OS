@@ -24,8 +24,10 @@ locale-gen
 echo "LANG=$(list $L/locales.txt | head -n1)" > /etc/locale.conf
 
 # the phone user: GPU and display (video), touch and keys (input), NetworkManager (network,
-# rules.d/50-ginna-network.rules)
+# rules.d/50-ginna-network.rules), sound (audio)
 usermod -aG video,input,network,audio alarm
+# its systemd user manager (PipeWire) runs from boot, not only while someone is logged in
+loginctl enable-linger alarm
 
 systemctl daemon-reload
 for u in $(list $L/services.txt); do
