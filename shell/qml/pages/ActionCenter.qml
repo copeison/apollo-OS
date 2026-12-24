@@ -40,12 +40,16 @@ Item {
         easing.type: Theme.easing
     }
 
-    // everything behind is dimmed and closes it on a tap
+    // everything behind is dimmed, takes no touches while the center is out, and closes it on a
+    // tap (a MouseArea: pointer handlers would let the touch through to what is behind)
     Rectangle {
         anchors.fill: parent
         color: "black"
         opacity: center.openness * 0.5
-        TapHandler { onTapped: center.close() }
+    }
+    MouseArea {
+        anchors.fill: parent
+        onClicked: center.close()
     }
 
     Rectangle {
@@ -54,6 +58,12 @@ Item {
         height: parent.height
         y: -height * (1 - center.openness)
         color: Theme.actionCenterBackground
+
+        // the panel's own background swallows touches its controls do not take
+        MouseArea {
+            anchors.fill: parent
+            preventStealing: true
+        }
 
         Text {
             id: date
