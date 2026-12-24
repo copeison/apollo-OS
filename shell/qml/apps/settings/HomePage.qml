@@ -20,6 +20,12 @@ SettingsPage {
         onClicked: home.open("DisplayPage")
     }
     SettingsLink {
+        glyph: "volume"
+        title: "Sound"
+        detail: !Volume.available ? "Sound off" : Volume.muted ? "Muted" : "Volume " + Volume.level
+        onClicked: home.open("SoundPage")
+    }
+    SettingsLink {
         glyph: "clock"
         title: "Date & time"
         detail: "Time zone, 24-hour clock, automatic time"
