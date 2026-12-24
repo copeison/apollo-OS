@@ -38,13 +38,23 @@ Rectangle {
         }
     }
 
-    Text {
-        id: clock
+    Row {
         anchors.right: parent.right
         anchors.rightMargin: Theme.statusBarInset
         anchors.verticalCenter: parent.verticalCenter
-        color: Theme.foreground
-        font.family: Theme.fontRegular
-        font.pixelSize: Theme.fontCaption
+        spacing: 8
+        BatteryIcon {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: Battery.available
+            level: Battery.level
+            charging: Battery.charging || Battery.state === "full"
+        }
+        Text {
+            id: clock
+            anchors.verticalCenter: parent.verticalCenter
+            color: Theme.foreground
+            font.family: Theme.fontRegular
+            font.pixelSize: Theme.fontCaption
+        }
     }
 }

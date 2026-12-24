@@ -26,6 +26,13 @@ SettingsPage {
         onClicked: home.open("SoundPage")
     }
     SettingsLink {
+        glyph: "battery"
+        title: "Battery"
+        detail: !Battery.available ? "No battery information"
+            : Battery.level + "%" + (Battery.charging ? ", charging" : Battery.state === "full" ? ", fully charged" : "")
+        onClicked: home.open("BatteryPage")
+    }
+    SettingsLink {
         glyph: "clock"
         title: "Date & time"
         detail: "Time zone, 24-hour clock, automatic time"
