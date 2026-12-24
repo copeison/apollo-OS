@@ -21,6 +21,11 @@ Rectangle {
         property string pins: ""            // JSON [{ appId, size }]
         property string accent: "cobalt"
     }
+    Settings {
+        id: displaySettings
+        category: "display"
+        property int timeout: Theme.screenTimeout
+    }
     property var pins: []
     readonly property var pinnedIds: pins.map(p => p.appId)
 
@@ -41,7 +46,7 @@ Rectangle {
         savePins()
     }
     Component.onCompleted: {
-        Display.idleTimeout = Theme.screenTimeout
+        Display.idleTimeout = displaySettings.timeout
         Theme.accentName = settings.accent
         try { pins = JSON.parse(settings.pins) } catch (e) { pins = [] }
         if (!pins.length) {
@@ -57,15 +62,39 @@ Rectangle {
     }
 
     // ---- app windows ----
-    property var windows: []                // [{ item, toplevel }]
+    // [{ item, toplevel }] for Wayland windows, [{ item, builtin: name }] for built-in apps
+    property var windows: []
     property int current: -1
     readonly property bool appShown: current >= 0 && appLayer.opacity > 0
 
     function launch(app) {
         if (!app || !app.exec)
             return
+        if (app.exec.startsWith("ginna:")) {
+            openBuiltin(app.exec.slice(6))
+            return
+        }
         Launcher.launch(app.exec, app.terminal)
         launchTimeout.restart()
+    }
+    // built-in apps (qml/apps/<name>/<Name>App.qml): one instance each, kept like a window
+    function openBuiltin(name) {
+        let i = windows.findIndex(w => w.builtin === name)
+        if (i >= 0) {
+            windows[i].item.reset()
+        } else {
+            const file = name.charAt(0).toUpperCase() + name.slice(1) + "App.qml"
+            const component = Qt.createComponent("apps/" + name + "/" + file)
+            if (component.status !== Component.Ready) {
+                console.warn("built-in app", name, component.errorString())
+                return
+            }
+            const item = component.createObject(appLayer)
+            item.anchors.fill = appLayer
+            windows = windows.concat([{ item: item, builtin: name }])
+            i = windows.length - 1
+        }
+        showWindow(i)
     }
     Timer {
         // no window appeared: bring Start back
@@ -144,7 +173,10 @@ Rectangle {
             actionCenter.close()
         else if (keyboardShown)
             Qt.inputMethod.hide()
-        else if (current >= 0)
+        else if (current >= 0 && windows[current].builtin) {
+            if (!windows[current].item.back())
+                showStart()
+        } else if (current >= 0)
             windows[current].toplevel.sendClose()
         else if (pager.currentIndex !== 0)
             showStart()
@@ -186,7 +218,7 @@ Rectangle {
             Notifications.invokeAction(n.id, "default")
         else
             Notifications.dismiss(n.id)
-        const i = windows.findIndex(w => w.toplevel.appId && w.toplevel.appId + ".desktop" === n.desktopEntry)
+        const i = windows.findIndex(w => w.toplevel && w.toplevel.appId && w.toplevel.appId + ".desktop" === n.desktopEntry)
         if (i >= 0)
             showWindow(i)
         else if (!hasDefault && n.desktopEntry)
@@ -316,8 +348,10 @@ Rectangle {
             anchors.fill: parent
             anchors.bottomMargin: shell.appKeyboardInset
             onSizeChanged: {
-                for (const w of shell.windows)
-                    w.toplevel.sendMaximized(size)
+                for (const w of shell.windows) {
+                    if (w.toplevel)
+                        w.toplevel.sendMaximized(size)
+                }
             }
             opacity: 0
             scale: 0.9

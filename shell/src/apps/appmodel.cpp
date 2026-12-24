@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include "apps/appmodel.h"
 
+#include "apps/builtinapps.h"
+
 #include <QDir>
 #include <QDirIterator>
 #include <QSet>
@@ -84,6 +86,8 @@ void AppModel::reload()
 {
     beginResetModel();
     m_apps.clear();
+
+    m_apps = builtinApps();
 
     // earlier dirs (the user's) override later ones (the system's)
     QSet<QString> seen;

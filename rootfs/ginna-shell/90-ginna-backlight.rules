@@ -1,0 +1,2 @@
+# The shell (Settings > Display, as the phone user in the video group) sets the panel brightness.
+SUBSYSTEM=="backlight", ACTION=="add", RUN+="/bin/chgrp video /sys%p/brightness", RUN+="/bin/chmod g+w /sys%p/brightness"

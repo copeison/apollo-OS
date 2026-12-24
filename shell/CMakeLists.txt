@@ -30,6 +30,7 @@ qt_add_qml_module(ginna-shell
     SOURCES
         src/apps/desktopentry.h src/apps/desktopentry.cpp
         src/apps/appmodel.h src/apps/appmodel.cpp
+        src/apps/builtinapps.h src/apps/builtinapps.cpp
         src/launcher/launcher.h src/launcher/launcher.cpp
         src/session/session.h src/session/session.cpp
         src/platform/environment.h src/platform/environment.cpp
@@ -38,6 +39,8 @@ qt_add_qml_module(ginna-shell
         src/notifications/notificationmodel.h src/notifications/notificationmodel.cpp
         src/device/display.h src/device/display.cpp
         src/device/powerkey.h src/device/powerkey.cpp
+        src/device/backlight.h src/device/backlight.cpp
+        src/device/systeminfo.h src/device/systeminfo.cpp
 )
 
 # src/ for our own includes ("apps/appmodel.h"); the type folders because qmltyperegistrar includes
