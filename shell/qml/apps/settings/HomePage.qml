@@ -65,6 +65,12 @@ SettingsPage {
         onClicked: home.open("PersonalizationPage")
     }
     SettingsLink {
+        glyph: "developer"
+        title: "For developers"
+        detail: DeveloperOptions.systemFiles ? "System files shown in Files" : "Developer options"
+        onClicked: home.open("DeveloperPage")
+    }
+    SettingsLink {
         glyph: "info"
         title: "About"
         detail: "Device, software, storage"

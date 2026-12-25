@@ -22,6 +22,7 @@ DesktopEntry builtin(const QString &name, const QString &title)
 QList<DesktopEntry> builtinApps()
 {
     return {builtin(QStringLiteral("camera"), QStringLiteral("Camera")),
+            builtin(QStringLiteral("files"), QStringLiteral("Files")),
             builtin(QStringLiteral("photos"), QStringLiteral("Photos")),
             builtin(QStringLiteral("settings"), QStringLiteral("Settings"))};
 }

@@ -56,6 +56,10 @@ qt_add_qml_module(ginna-shell
         src/system/timesettings.h src/system/timesettings.cpp
         src/system/localesettings.h src/system/localesettings.cpp
         src/system/backgrounds.h src/system/backgrounds.cpp
+        src/system/developeroptions.h src/system/developeroptions.cpp
+        src/files/fileaccess.h src/files/fileaccess.cpp
+        src/files/foldermodel.h src/files/foldermodel.cpp
+        src/files/fileoperations.h src/files/fileoperations.cpp
         src/network/wifinetwork.h
         src/network/wifinetworkmodel.h src/network/wifinetworkmodel.cpp
         src/network/wifimanager.h src/network/wifimanager.cpp
@@ -75,7 +79,7 @@ qt_add_qml_module(ginna-shell
 # the QML type headers by file name
 target_include_directories(ginna-shell PRIVATE src src/apps src/launcher src/session
     src/notifications src/device src/system src/network src/audio src/security src/bluetooth
-    src/camera src/photos)
+    src/camera src/photos src/files)
 target_link_libraries(ginna-shell PRIVATE Qt6::Gui Qt6::Qml Qt6::Quick Qt6::DBus Qt6::Network
     Qt6::Multimedia
     Qt6::GuiPrivate)  # QPlatformScreen::setPowerState (Display)
