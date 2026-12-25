@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: CC0-1.0
+# libcamera software ISP tuning for the ginna's s5k3l6 (/usr/share/libcamera/ipa/simple)
+%YAML 1.1
+---
+version: 1
+algorithms:
+  # the sensor's pedestal: 64 at 10 bits. Without it the black level is guessed from the
+  # histogram, which goes wrong in the dark (grey, tinted pictures).
+  - BlackLevel:
+      blackLevel: 4096
+  - Awb:
+  # not measured: a typical phone sensor matrix, for less washed-out colours. The GPU debayer
+  # (Adreno 506) applies it at no real cost.
+  - Ccm:
+      ccms:
+        - ct: 6500
+          ccm: [ 1.60, -0.40, -0.20,
+                -0.30,  1.50, -0.20,
+                -0.10, -0.50,  1.60 ]
+  - Adjust:
+  - Agc:
+...

@@ -119,6 +119,10 @@ install -Dm644 "$ROOT/rootfs/ginna-shell/50-ginna-settings.rules" "$R/etc/polkit
 # cameras: the dma-buf heap libcamera's software ISP allocates from, usable by the video group
 install -Dm644 "$ROOT/rootfs/camera/ginna-camera.conf" "$R/etc/modules-load.d/ginna-camera.conf"
 install -Dm644 "$ROOT/rootfs/camera/70-ginna-dma-heap.rules" "$R/etc/udev/rules.d/70-ginna-dma-heap.rules"
+# the software ISP's tuning for the two sensors
+for s in s5k3l6 s5k5e9; do
+	install -Dm644 "$ROOT/rootfs/camera/$s.yaml" "$R/usr/share/libcamera/ipa/simple/$s.yaml"
+done
 
 # distro packages (rootfs/packages.txt): staged here, installed offline by ginna-firstboot
 "$ROOT/tools/fetch-packages.sh" "$R"

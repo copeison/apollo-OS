@@ -37,6 +37,9 @@ bluez-utils
 libcamera
 libcamera-tools
 v4l-utils
+# the Camera app's videos and the Photos app's playback: Qt Multimedia on FFmpeg (x264, AAC)
+qt6-multimedia
+qt6-multimedia-ffmpeg
 
 # GPU test tools
 mesa-utils

@@ -21,7 +21,9 @@ DesktopEntry builtin(const QString &name, const QString &title)
 
 QList<DesktopEntry> builtinApps()
 {
-    return {builtin(QStringLiteral("settings"), QStringLiteral("Settings"))};
+    return {builtin(QStringLiteral("camera"), QStringLiteral("Camera")),
+            builtin(QStringLiteral("photos"), QStringLiteral("Photos")),
+            builtin(QStringLiteral("settings"), QStringLiteral("Settings"))};
 }
 
 } // namespace ginna

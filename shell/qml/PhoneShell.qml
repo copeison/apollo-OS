@@ -100,6 +100,10 @@ Rectangle {
             }
             const item = component.createObject(appLayer)
             item.anchors.fill = appLayer
+            // apps that must know when they can be seen (the camera)
+            if ("foreground" in item)
+                item.foreground = Qt.binding(() => shell.appShown && !shell.locked && Display.on
+                    && shell.current >= 0 && shell.windows[shell.current].item === item)
             windows = windows.concat([{ item: item, builtin: name }])
             i = windows.length - 1
         }
