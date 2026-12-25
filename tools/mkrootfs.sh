@@ -119,6 +119,12 @@ install -Dm644 "$ROOT/rootfs/ginna-shell/50-ginna-settings.rules" "$R/etc/polkit
 # cameras: the dma-buf heap libcamera's software ISP allocates from, usable by the video group
 install -Dm644 "$ROOT/rootfs/camera/ginna-camera.conf" "$R/etc/modules-load.d/ginna-camera.conf"
 install -Dm644 "$ROOT/rootfs/camera/70-ginna-dma-heap.rules" "$R/etc/udev/rules.d/70-ginna-dma-heap.rules"
+# memory: zram swap (zram-generator) and earlyoom, so memory pressure kills a process instead of
+# freezing the phone
+install -Dm644 "$ROOT/rootfs/memory/zram-generator.conf" "$R/etc/systemd/zram-generator.conf"
+install -Dm644 "$ROOT/rootfs/memory/99-ginna-zram.conf" "$R/etc/sysctl.d/99-ginna-zram.conf"
+install -Dm644 "$ROOT/rootfs/memory/earlyoom" "$R/etc/default/earlyoom"
+ln -sf /usr/lib/systemd/system/earlyoom.service "$R/etc/systemd/system/multi-user.target.wants/earlyoom.service"
 # the software ISP's tuning for the two sensors
 for s in s5k3l6 s5k5e9; do
 	install -Dm644 "$ROOT/rootfs/camera/$s.yaml" "$R/usr/share/libcamera/ipa/simple/$s.yaml"

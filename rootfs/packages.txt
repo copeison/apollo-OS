@@ -41,6 +41,10 @@ v4l-utils
 qt6-multimedia
 qt6-multimedia-ffmpeg
 
+# memory: zram swap and an early OOM killer (2 GB RAM, no swap partition)
+zram-generator
+earlyoom
+
 # GPU test tools
 mesa-utils
 glmark2
