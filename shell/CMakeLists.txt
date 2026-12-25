@@ -60,6 +60,7 @@ qt_add_qml_module(ginna-shell
         src/network/wifinetworkmodel.h src/network/wifinetworkmodel.cpp
         src/network/wifimanager.h src/network/wifimanager.cpp
         src/audio/volume.h src/audio/volume.cpp
+        src/audio/keysounds.h src/audio/keysounds.cpp
         src/bluetooth/bluetoothdevice.h
         src/bluetooth/bluetoothdevicemodel.h src/bluetooth/bluetoothdevicemodel.cpp
         src/bluetooth/bluetoothagent.h src/bluetooth/bluetoothagent.cpp

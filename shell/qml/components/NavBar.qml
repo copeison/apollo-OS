@@ -32,7 +32,10 @@ Rectangle {
         MouseArea {
             id: area
             anchors.fill: parent
-            onPressed: Haptics.navPress()
+            onPressed: {
+                Haptics.navPress()
+                KeySounds.navPress()
+            }
             onClicked: btn.clicked()
             onPressAndHold: btn.held()
         }

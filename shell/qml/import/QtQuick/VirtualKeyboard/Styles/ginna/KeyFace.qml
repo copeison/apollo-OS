@@ -16,7 +16,10 @@ KeyPanel {
     default property alias content: face.data
 
     // a short pulse as the key goes down (Settings > Sound switches it off)
-    onDownChanged: if (down) Haptics.keyPress()
+    onDownChanged: if (down) {
+        Haptics.keyPress()
+        KeySounds.keyPress()
+    }
 
     Rectangle {
         id: face

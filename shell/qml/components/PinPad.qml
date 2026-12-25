@@ -47,7 +47,10 @@ Grid {
             id: area
             anchors.fill: parent
             enabled: key.label.length > 0 || key.glyph.length > 0
-            onPressed: Haptics.keyPress()
+            onPressed: {
+                Haptics.keyPress()
+                KeySounds.keyPress()
+            }
             onClicked: key.clicked()
         }
     }

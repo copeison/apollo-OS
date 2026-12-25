@@ -111,4 +111,22 @@ SettingsPage {
         visible: !Haptics.available
         text: "No vibration motor found."
     }
+
+    Text {
+        topPadding: 12
+        text: "Play a sound for"
+        color: Theme.subtle
+        font.family: Theme.fontRegular
+        font.pixelSize: Theme.fontBody
+    }
+    ToggleSwitch {
+        label: "Key presses"
+        on: KeySounds.keyboard
+        onToggled: (on) => KeySounds.keyboard = on
+    }
+    ToggleSwitch {
+        label: "Back, Start and search"
+        on: KeySounds.navKeys
+        onToggled: (on) => KeySounds.navKeys = on
+    }
 }
