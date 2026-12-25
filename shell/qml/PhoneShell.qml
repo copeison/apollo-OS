@@ -71,7 +71,8 @@ Rectangle {
     }
 
     // ---- app windows ----
-    // [{ item, toplevel }] for Wayland windows, [{ item, builtin: name }] for built-in apps
+    // [{ item, toplevel }] for Wayland windows, [{ item, builtin: name }] for built-in apps; each
+    // also gets used (when last shown, ms) and snapshot (its picture for the app switcher)
     property var windows: []
     property int current: -1
     readonly property bool appShown: current >= 0 && appLayer.opacity > 0
@@ -132,13 +133,68 @@ Rectangle {
         item.destroy()
         if (current === i) {
             current = -1
-            showStart()
+            // closed from the app switcher: it stays up, over Start
+            if (switcher.shown) {
+                appLayer.state = ""
+                switcher.cards = switcherCards()
+            } else {
+                showStart()
+            }
         } else if (current > i) {
             current--
         }
+        if (switcher.shown)
+            switcher.cards = switcherCards()
+    }
+
+    // ---- app switcher (hold back) ----
+    // the shown app's picture, for its card; then done() (also when there is nothing to take)
+    function snapshotCurrent(done) {
+        const w = current >= 0 && appLayer.state === "shown" ? windows[current] : null
+        if (!w || !w.item.visible) {
+            if (done) done()
+            return
+        }
+        const ok = w.item.grabToImage((result) => {
+            w.grab = result          // keeps the picture alive
+            w.snapshot = result.url
+            if (done) done()
+        }, Qt.size(w.item.width / 2, w.item.height / 2))
+        if (!ok && done)
+            done()
+    }
+    function windowName(w) {
+        const app = AppModel.get(w.builtin ? "ginna-" + w.builtin + ".desktop" : w.toplevel.appId + ".desktop")
+        return { name: app.name || (w.toplevel ? (w.toplevel.title || w.toplevel.appId) : w.builtin),
+                 icon: app.icon || "" }
+    }
+    // the current app first, then the others from the most recently used
+    function switcherCards() {
+        const order = windows.map((w, i) => i).sort((a, b) => {
+            if (a === current) return -1
+            if (b === current) return 1
+            return (windows[b].used || 0) - (windows[a].used || 0)
+        })
+        return order.map(i => {
+            const w = windows[i]
+            const n = windowName(w)
+            return { key: w.item, name: n.name, icon: n.icon, snapshot: w.snapshot || "" }
+        })
+    }
+    function showSwitcher() {
+        if (locked || switcher.shown)
+            return
+        Qt.inputMethod.hide()
+        actionCenter.close()
+        snapshotCurrent(() => {
+            switcher.cards = switcherCards()
+            switcher.show()
+        })
     }
     function showWindow(i) {
         launchTimeout.stop()
+        switcher.hide()
+        windows[i].used = Date.now()
         current = i
         for (let j = 0; j < windows.length; j++)
             windows[j].item.visible = j === i
@@ -150,6 +206,8 @@ Rectangle {
     function showStart() {
         Qt.inputMethod.hide()
         actionCenter.close()
+        switcher.hide()
+        snapshotCurrent()
         if (appLayer.state === "shown" || startScreen.leaving || appList.leaving) {
             appLayer.state = ""
             current = -1
@@ -182,7 +240,9 @@ Rectangle {
             appList.focusSearch()
     }
     function back() {
-        if (actionCenter.isOpen)
+        if (switcher.shown)
+            switcher.hide()
+        else if (actionCenter.isOpen)
             actionCenter.close()
         else if (keyboardShown)
             Qt.inputMethod.hide()
@@ -457,6 +517,34 @@ Rectangle {
         }
     }
 
+    TaskSwitcher {
+        id: switcher
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: navBar.top
+        z: 4
+        onActivate: (key) => {
+            const i = shell.windows.findIndex(w => w.item === key)
+            if (i >= 0)
+                shell.showWindow(i)
+            else
+                hide()
+        }
+        onClose: (key) => {
+            const i = shell.windows.findIndex(w => w.item === key)
+            if (i < 0)
+                return
+            cards = cards.filter(c => c.key !== key)
+            const w = shell.windows[i]
+            if (w.builtin)
+                shell.removeWindow(w.item)
+            else
+                w.toplevel.sendClose()
+        }
+        onDismissed: hide()
+    }
+
     NavBar {
         id: navBar
         anchors.bottom: parent.bottom
@@ -464,6 +552,7 @@ Rectangle {
         anchors.right: parent.right
         z: 3
         onBack: shell.back()
+        onBackHeld: shell.showSwitcher()
         onStart: shell.showStart()
         onSearch: shell.showAllApps(true)
     }
