@@ -61,7 +61,7 @@ SettingsPage {
     SettingsLink {
         glyph: "palette"
         title: "Personalization"
-        detail: "Accent color"
+        detail: "Accent color, backgrounds"
         onClicked: home.open("PersonalizationPage")
     }
     SettingsLink {

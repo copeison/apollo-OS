@@ -55,6 +55,7 @@ qt_add_qml_module(ginna-shell
         src/device/systeminfo.h src/device/systeminfo.cpp
         src/system/timesettings.h src/system/timesettings.cpp
         src/system/localesettings.h src/system/localesettings.cpp
+        src/system/backgrounds.h src/system/backgrounds.cpp
         src/network/wifinetwork.h
         src/network/wifinetworkmodel.h src/network/wifinetworkmodel.cpp
         src/network/wifimanager.h src/network/wifimanager.cpp

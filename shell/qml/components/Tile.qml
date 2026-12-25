@@ -10,14 +10,31 @@ Item {
     property url icon
     property string size: "medium"          // small (1x1), medium (2x2), wide (4x2)
     property color tileColor: Theme.accent
+    // tile picture: the part of `picture` (pictureSize big) under the tile, which is at
+    // pictureOffset on it
+    property url picture: ""
+    property size pictureSize
+    property point pictureOffset
     signal clicked()
     signal held()
 
     Rectangle {
         id: face
         anchors.fill: parent
-        color: tile.tileColor
+        color: tile.picture != "" ? "transparent" : tile.tileColor
         antialiasing: true
+        clip: tile.picture != ""
+
+        Image {
+            x: -tile.pictureOffset.x
+            y: -tile.pictureOffset.y
+            width: tile.pictureSize.width
+            height: tile.pictureSize.height
+            visible: tile.picture != ""
+            source: tile.picture
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+        }
 
         Image {
             id: img

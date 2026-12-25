@@ -1,11 +1,21 @@
 import QtQuick
 import QtCore
+import QtQuick.Controls
+import Ginna.Shell
 
 import "../../style"
+import "../../components"
 
-// Personalization: the accent colour (Start tiles, toggles, highlights everywhere).
+// Personalization: the accent colour (Start tiles, toggles, highlights everywhere) and Start's
+// background, as Windows 10 Mobile has it: none, a full-screen picture behind see-through
+// tiles, or a tile picture seen only through the tiles.
 SettingsPage {
-    title: "Colors"
+    id: page
+    title: "Personalization"
+
+    function choosePicture(target) {
+        page.StackView.view.push(Qt.resolvedUrl("PicturePickerPage.qml"), { target: target })
+    }
 
     Settings {
         id: settings
@@ -42,5 +52,74 @@ SettingsPage {
                 }
             }
         }
+    }
+
+    // ---- Start background ----
+    Item { width: 1; height: 12 }
+    Text {
+        text: "Start background"
+        color: Theme.subtle
+        font.family: Theme.fontRegular
+        font.pixelSize: Theme.fontBody
+    }
+    RadioList {
+        width: parent.width
+        value: Backgrounds.startImage != "" ? Backgrounds.startStyle : "none"
+        options: [
+            { label: "None", value: "none" },
+            { label: "Full-screen image", value: "fullscreen" },
+            { label: "Tile picture", value: "tile" }
+        ]
+        onChosen: (style) => {
+            Backgrounds.startStyle = style
+            if (style !== "none" && Backgrounds.startImage == "")
+                page.choosePicture("start")
+        }
+    }
+    Row {
+        visible: Backgrounds.startStyle !== "none" && Backgrounds.startImage != ""
+        spacing: 14
+        Image {
+            width: 60
+            height: 120
+            source: Backgrounds.startImage
+            sourceSize: Qt.size(120, 240)
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            cache: false
+        }
+        WpButton {
+            anchors.verticalCenter: parent.verticalCenter
+            text: "choose a photo"
+            enabled: !Backgrounds.busy
+            onClicked: page.choosePicture("start")
+        }
+    }
+    Text {
+        visible: Backgrounds.busy
+        text: "Getting the picture ready…"
+        color: Theme.subtle
+        font.family: Theme.fontRegular
+        font.pixelSize: Theme.fontCaption
+    }
+
+    Item {
+        width: 1
+        height: 12
+        visible: transparency.visible
+    }
+    Text {
+        visible: transparency.visible
+        text: "Tile transparency"
+        color: Theme.subtle
+        font.family: Theme.fontRegular
+        font.pixelSize: Theme.fontBody
+    }
+    WpSlider {
+        id: transparency
+        width: parent.width
+        visible: Backgrounds.startStyle === "fullscreen" && Backgrounds.startImage != ""
+        value: Backgrounds.tileTransparency
+        onMoved: (v) => Backgrounds.tileTransparency = v
     }
 }

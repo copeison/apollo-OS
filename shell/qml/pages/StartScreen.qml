@@ -52,6 +52,19 @@ Flickable {
     readonly property var cells: pack(pins)
     readonly property real step: unit + Theme.tileGutter
 
+    // the tile picture (Settings > Personalization): one picture over Start, seen through the
+    // tiles; a little taller than Start, it moves up a little as Start scrolls
+    readonly property bool tilePicture: Backgrounds.startStyle === "tile"
+                                        && Backgrounds.startImage != ""
+    readonly property size pictureSize: Qt.size(width, height * Backgrounds.startOverscan)
+    readonly property real pictureY: -Math.max(0, Math.min(pictureSize.height - height,
+                                                           contentY * 0.15))
+    // the full-screen picture shows through the tiles
+    readonly property color tileColor: Backgrounds.startStyle === "fullscreen"
+        && Backgrounds.startImage != ""
+        ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 1 - Backgrounds.tileTransparency)
+        : Theme.accent
+
     // turnstile
     property bool leaving: false
     property int tappedIndex: -1
@@ -119,6 +132,11 @@ Flickable {
                 width: cell.w * start.unit + (cell.w - 1) * Theme.tileGutter
                 height: cell.h * start.unit + (cell.h - 1) * Theme.tileGutter
                 size: modelData.size
+                tileColor: start.tileColor
+                picture: start.tilePicture ? Backgrounds.startImage : ""
+                pictureSize: start.pictureSize
+                // where the tile is on the picture
+                pictureOffset: Qt.point(grid.x + x, grid.y + y - start.contentY - start.pictureY)
                 label: app.name || modelData.appId
                 icon: app.icon || ""
 

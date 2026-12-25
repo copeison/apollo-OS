@@ -317,7 +317,8 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         z: 5
-        overlay: shell.locked
+        // see-through over the lock screen and over Start's full-screen picture
+        overlay: shell.locked || (startBackground.visible && !shell.appShown)
     }
     // pull the action center down from the status bar
     Item {
@@ -379,6 +380,25 @@ Rectangle {
         onActivated: (n) => shell.openNotification(n)
         onDismissed: (n) => Notifications.dismiss(n.id)
         onFinished: (n) => Notifications.toastFinished(n.id)
+    }
+
+    // Start's full-screen picture (Settings > Personalization): behind Start, the status bar
+    // included; it moves up a little as Start scrolls. All apps dims it.
+    Image {
+        id: startBackground
+        readonly property real room: height - shell.height
+        width: shell.width
+        height: shell.height * Backgrounds.startOverscan
+        y: -Math.max(0, Math.min(room, startScreen.contentY * 0.15))
+        visible: Backgrounds.startStyle === "fullscreen" && source != ""
+        source: Backgrounds.startStyle === "fullscreen" ? Backgrounds.startImage : ""
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+        Rectangle {
+            anchors.fill: parent
+            color: "black"
+            opacity: 0.75 * Math.max(0, Math.min(1, pager.position))
+        }
     }
 
     Item {
