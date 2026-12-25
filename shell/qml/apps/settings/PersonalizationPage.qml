@@ -6,9 +6,9 @@ import Ginna.Shell
 import "../../style"
 import "../../components"
 
-// Personalization: the accent colour (Start tiles, toggles, highlights everywhere) and Start's
-// background, as Windows 10 Mobile has it: none, a full-screen picture behind see-through
-// tiles, or a tile picture seen only through the tiles.
+// Personalization: the accent colour (Start tiles, toggles, highlights everywhere), Start's
+// background, as Windows 10 Mobile has it (none, a full-screen picture behind see-through tiles,
+// or a tile picture seen only through the tiles) and the lock screen's (accent colour or a photo).
 SettingsPage {
     id: page
     title: "Personalization"
@@ -121,5 +121,48 @@ SettingsPage {
         visible: Backgrounds.startStyle === "fullscreen" && Backgrounds.startImage != ""
         value: Backgrounds.tileTransparency
         onMoved: (v) => Backgrounds.tileTransparency = v
+    }
+
+    // ---- lock screen background ----
+    Item { width: 1; height: 12 }
+    Text {
+        text: "Lock screen background"
+        color: Theme.subtle
+        font.family: Theme.fontRegular
+        font.pixelSize: Theme.fontBody
+    }
+    RadioList {
+        width: parent.width
+        value: Backgrounds.lockImage != "" ? "picture" : "accent"
+        options: [
+            { label: "Accent color", value: "accent" },
+            { label: "My picture", value: "picture" }
+        ]
+        onChosen: (choice) => {
+            if (choice === "accent") {
+                Backgrounds.clearLockPicture()
+            } else if (Backgrounds.lockImage == "") {
+                page.choosePicture("lock")
+            }
+        }
+    }
+    Row {
+        visible: Backgrounds.lockImage != ""
+        spacing: 14
+        Image {
+            width: 60
+            height: 120
+            source: Backgrounds.lockImage
+            sourceSize: Qt.size(120, 240)
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            cache: false
+        }
+        WpButton {
+            anchors.verticalCenter: parent.verticalCenter
+            text: "choose a photo"
+            enabled: !Backgrounds.busy
+            onClicked: page.choosePicture("lock")
+        }
     }
 }

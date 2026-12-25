@@ -7,9 +7,10 @@ import "../components"
 // The lock screen, Windows 10 Mobile style: the time large and the date under it at the lower
 // left, and the apps with notifications (icon and count) below. Swipe up to unlock: the screen
 // follows the finger and goes up if flicked or lifted far enough, else drops back; a tap nudges it
-// up a little to show how. The background is the accent colour until lock screen backgrounds
-// arrive. With a PIN or password (SignIn) the lifted screen uncovers the PIN pad or password box,
-// unless the phone was locked for less than SignIn.graceMinutes.
+// up a little to show how. The background is the photo chosen in Settings > Personalization
+// (Backgrounds.lockImage), else the accent colour. With a PIN or password (SignIn) the lifted
+// screen uncovers the PIN pad or password box over the photo dimmed, unless the phone was locked
+// for less than SignIn.graceMinutes.
 Item {
     id: lock
     property bool locked: true
@@ -119,6 +120,19 @@ Item {
         visible: lock.asking || (lock.willAsk && lock.lift > 0)
         color: Theme.background
 
+        Image {
+            anchors.fill: parent
+            source: Backgrounds.lockImage
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            visible: source != ""
+            Rectangle {
+                anchors.fill: parent
+                color: "black"
+                opacity: 0.7
+            }
+        }
+
         CredentialEntry {
             id: credential
             anchors.fill: parent
@@ -152,6 +166,26 @@ Item {
         Rectangle {
             anchors.fill: parent
             color: Qt.darker(Theme.accent, 1.8)
+            visible: background.status !== Image.Ready
+        }
+        Image {
+            id: background
+            anchors.fill: parent
+            source: Backgrounds.lockImage
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+        }
+        // the clock stays readable on a light photo: darker towards the bottom
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: parent.height * 0.55
+            visible: background.status === Image.Ready
+            gradient: Gradient {
+                GradientStop { position: 0; color: "transparent" }
+                GradientStop { position: 1; color: "#99000000" }
+            }
         }
 
         Column {
