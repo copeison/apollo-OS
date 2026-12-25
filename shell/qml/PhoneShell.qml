@@ -240,7 +240,9 @@ Rectangle {
             appList.focusSearch()
     }
     function back() {
-        if (switcher.shown)
+        if (pairDialog.visible)
+            pairDialog.answer(false)
+        else if (switcher.shown)
             switcher.hide()
         else if (actionCenter.isOpen)
             actionCenter.close()
@@ -367,7 +369,7 @@ Rectangle {
         anchors.right: parent.right
         anchors.bottom: navBar.top
         // over the lock screen while it asks for a password
-        z: lockScreen.wantsKeyboard ? 4.6 : 2
+        z: pairDialog.wantsKeyboard ? 6.6 : lockScreen.wantsKeyboard ? 4.6 : 2
     }
 
     // ---- layout ----
@@ -515,6 +517,16 @@ Rectangle {
                 NumberAnimation { properties: "opacity,scale"; duration: Theme.durationNormal; easing.type: Theme.easing }
             }
         }
+    }
+
+    // Bluetooth pairing questions, over everything but the keyboard they may need
+    BluetoothPairDialog {
+        id: pairDialog
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: navBar.top
+        z: 6.5
     }
 
     TaskSwitcher {

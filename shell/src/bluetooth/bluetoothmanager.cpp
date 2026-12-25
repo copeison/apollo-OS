@@ -5,11 +5,13 @@
 
 #include <QDBusArgument>
 #include <QDBusConnection>
+#include <QDBusInterface>
 #include <QDBusMessage>
 #include <QDBusMetaType>
 #include <QDBusObjectPath>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
+#include <QDBusReply>
 #include <QDBusServiceWatcher>
 #include <QDBusVariant>
 #include <QSettings>
@@ -49,6 +51,32 @@ BluetoothManager::BluetoothManager(QObject *parent)
     connect(&m_refreshTimer, &QTimer::timeout, this, &BluetoothManager::refresh);
 
     bus().registerObject(agentPath, m_agent, QDBusConnection::ExportAllSlots);
+    connect(m_agent, &BluetoothAgent::request, this,
+            [this](const QString &kind, const QString &device, const QString &code, int entered) {
+        QString name = nameOf(device);
+        if (name.isEmpty()) {
+            // a device asking by itself may not be listed yet
+            QDBusInterface properties(service, device, QStringLiteral("org.freedesktop.DBus.Properties"),
+                                      bus());
+            const QDBusReply<QDBusVariant> alias =
+                properties.call(QStringLiteral("Get"), deviceIface, QStringLiteral("Alias"));
+            name = alias.isValid() ? alias.value().variant().toString() : tr("A device");
+        }
+        m_request = {{QStringLiteral("kind"), kind},  {QStringLiteral("device"), device},
+                     {QStringLiteral("name"), name},  {QStringLiteral("code"), code},
+                     {QStringLiteral("entered"), entered}};
+        emit pairingRequestChanged();
+    });
+    connect(m_agent, &BluetoothAgent::cancelled, this, [this] {
+        // a code shown for typing stays until the pairing ends; a question goes
+        if (m_request.value(QStringLiteral("kind")).toString().startsWith(QLatin1String("display")))
+            return;
+        m_request.clear();
+        emit pairingRequestChanged();
+    });
+    connect(m_agent, &BluetoothAgent::accepted, this, [this](const QString &device) {
+        setProperty(device, deviceIface, QStringLiteral("Trusted"), true);
+    });
 
     bus().connect(service, QStringLiteral("/"), QStringLiteral("org.freedesktop.DBus.ObjectManager"),
                   QStringLiteral("InterfacesAdded"), this, SLOT(scheduleRefresh()));
@@ -159,7 +187,7 @@ void BluetoothManager::registerAgent()
     m_agentRegistered = true;
     call(QStringLiteral("/org/bluez"), QStringLiteral("org.bluez.AgentManager1"),
          QStringLiteral("RegisterAgent"),
-         {QVariant::fromValue(QDBusObjectPath(agentPath)), QStringLiteral("NoInputNoOutput")},
+         {QVariant::fromValue(QDBusObjectPath(agentPath)), QStringLiteral("KeyboardDisplay")},
          -1, [this](const QString &error) {
              if (!error.isEmpty() && !error.contains(QLatin1String("AlreadyExists"))) {
                  qWarning("bluetooth: cannot register the agent: %s", qPrintable(error));
@@ -268,6 +296,11 @@ void BluetoothManager::connectDevice(const QString &path)
     call(path, deviceIface, QStringLiteral("Pair"), {}, 60000,
          [this, path, connectNow](const QString &error) {
              m_agent->setPairing({});
+             // a code shown for typing on the device is done with either way
+             if (m_request.value(QStringLiteral("device")).toString() == path) {
+                 m_request.clear();
+                 emit pairingRequestChanged();
+             }
              if (!error.isEmpty() && !error.contains(QLatin1String("AlreadyExists"))) {
                  setBusy(path, {});
                  emit failed(nameOf(path), error);
@@ -278,6 +311,22 @@ void BluetoothManager::connectDevice(const QString &path)
              setProperty(path, deviceIface, QStringLiteral("Trusted"), true);
              connectNow();
          });
+}
+
+void BluetoothManager::answerPairing(bool accept, const QString &value)
+{
+    const QString kind = m_request.value(QStringLiteral("kind")).toString();
+    const QString device = m_request.value(QStringLiteral("device")).toString();
+    if (kind.isEmpty())
+        return;
+    m_request.clear();
+    emit pairingRequestChanged();
+    if (kind.startsWith(QLatin1String("display"))) {
+        if (!accept)
+            call(device, deviceIface, QStringLiteral("CancelPairing"), {}, -1, {});
+        return;
+    }
+    m_agent->answer(accept, value);
 }
 
 void BluetoothManager::disconnectDevice(const QString &path)

@@ -30,6 +30,9 @@ class BluetoothManager : public QObject
     Q_PROPERTY(QAbstractListModel *devices READ devices CONSTANT)
     // while true (the Bluetooth page is open) the adapter looks for devices
     Q_PROPERTY(bool scanning READ isScanning WRITE setScanning NOTIFY scanningChanged)
+    // what pairing asks of the user now ({} when nothing): kind (confirm, authorize, pin, passkey,
+    // displayPin, displayPasskey), name, code, entered (see BluetoothAgent::request)
+    Q_PROPERTY(QVariantMap pairingRequest READ pairingRequest NOTIFY pairingRequestChanged)
 
 public:
     explicit BluetoothManager(QObject *parent = nullptr);
@@ -47,10 +50,15 @@ public:
     Q_INVOKABLE void disconnectDevice(const QString &path);
     // unpairs and forgets it
     Q_INVOKABLE void forget(const QString &path);
+    QVariantMap pairingRequest() const { return m_request; }
+    // the user's answer to pairingRequest; value: the PIN or passkey typed in. For the codes to
+    // type on the device, accept=false cancels the pairing.
+    Q_INVOKABLE void answerPairing(bool accept, const QString &value = {});
 
 signals:
     void changed();
     void scanningChanged();
+    void pairingRequestChanged();
     // an action on `name` failed; `message` from BlueZ
     void failed(const QString &name, const QString &message);
 
@@ -80,6 +88,7 @@ private:
     BluetoothDeviceModel m_devices;
     BluetoothAgent *m_agent;
     bool m_agentRegistered = false;
+    QVariantMap m_request;
     QTimer m_refreshTimer;       // coalesces the signals BlueZ sends in bursts
 };
 
