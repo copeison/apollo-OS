@@ -382,6 +382,34 @@ Rectangle {
         // see-through over the lock screen and over Start's full-screen picture
         overlay: shell.locked || (startBackground.visible && !shell.appShown)
     }
+    // over Start's picture the bar takes the action center's colour at once when it starts to
+    // come down (its panel's edge is right under the bar from the start) and fades back to the
+    // picture once it is gone
+    Rectangle {
+        id: statusBarShade
+        anchors.fill: statusBar
+        z: 4.9
+        color: Theme.actionCenterBackground
+        opacity: 0
+        visible: statusBar.overlay && !shell.locked && opacity > 0
+        NumberAnimation {
+            id: statusBarShadeFade
+            target: statusBarShade
+            property: "opacity"
+            to: 0
+            duration: 200
+        }
+        Connections {
+            target: actionCenter
+            function onIsOpenChanged() {
+                statusBarShadeFade.stop()
+                if (actionCenter.isOpen)
+                    statusBarShade.opacity = 1
+                else
+                    statusBarShadeFade.start()
+            }
+        }
+    }
     // pull the action center down from the status bar
     Item {
         anchors.fill: statusBar

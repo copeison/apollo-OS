@@ -32,6 +32,8 @@ Item {
     }
 
     visible: isOpen
+    // the panel slides in from above: kept off the status bar, which fades on its own
+    clip: true
     NumberAnimation {
         id: settleAnimation
         target: center
@@ -131,9 +133,35 @@ Item {
             }
         }
 
+        // brightness
+        Item {
+            id: brightness
+            x: Theme.pageMargin
+            anchors.top: quickActions.bottom
+            anchors.topMargin: 8
+            width: center.width - 2 * Theme.pageMargin
+            height: 40
+            visible: Backlight.writable
+            Glyph {
+                id: sun
+                anchors.verticalCenter: parent.verticalCenter
+                width: 20
+                height: 20
+                name: "display"
+            }
+            WpSlider {
+                anchors.left: sun.right
+                anchors.leftMargin: 12
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                value: Backlight.brightness
+                onMoved: (v) => Backlight.brightness = v
+            }
+        }
+
         Item {
             id: listHeader
-            anchors.top: quickActions.bottom
+            anchors.top: brightness.visible ? brightness.bottom : quickActions.bottom
             anchors.topMargin: 16
             width: parent.width
             height: 32
