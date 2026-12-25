@@ -9,12 +9,15 @@ namespace ginna {
 namespace {
 
 const QString systemFilesKey = QStringLiteral("developer/systemFiles");
+const QString terminalKey = QStringLiteral("developer/terminal");
 
 } // namespace
 
 DeveloperOptions::DeveloperOptions(QObject *parent) : QObject(parent)
 {
-    m_systemFiles = QSettings().value(systemFilesKey, false).toBool();
+    QSettings settings;
+    m_systemFiles = settings.value(systemFilesKey, false).toBool();
+    m_terminal = settings.value(terminalKey, false).toBool();
 }
 
 DeveloperOptions *DeveloperOptions::instance()
@@ -37,6 +40,15 @@ void DeveloperOptions::setSystemFiles(bool on)
     m_systemFiles = on;
     QSettings().setValue(systemFilesKey, on);
     emit systemFilesChanged();
+}
+
+void DeveloperOptions::setTerminal(bool on)
+{
+    if (on == m_terminal)
+        return;
+    m_terminal = on;
+    QSettings().setValue(terminalKey, on);
+    emit terminalChanged();
 }
 
 } // namespace ginna

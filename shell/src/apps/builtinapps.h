@@ -14,4 +14,7 @@ QList<DesktopEntry> builtinApps();
 // "ginna:<name>" for built-in apps
 inline constexpr char builtinExecScheme[] = "ginna:";
 
+// the Terminal, listed only with Settings > For developers > Terminal
+inline constexpr char terminalAppId[] = "ginna-terminal.desktop";
+
 } // namespace ginna

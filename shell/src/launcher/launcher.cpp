@@ -3,7 +3,6 @@
 
 #include <QDir>
 #include <QProcess>
-#include <QProcessEnvironment>
 
 namespace ginna {
 
@@ -19,8 +18,14 @@ constexpr const char *shellOnlyVariables[] = {
     "GINNA_SHELL_SNAPSHOT",    "QT_IM_MODULE",
 };
 
-QProcessEnvironment clientEnvironment(const QString &waylandDisplay)
+// the compositor's socket, for clients started by something other than the Launcher singleton
+QString currentWaylandDisplay;
+
+} // namespace
+
+QProcessEnvironment Launcher::clientEnvironment()
 {
+    const QString &waylandDisplay = currentWaylandDisplay;
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
     for (const char *name : shellOnlyVariables)
         env.remove(QLatin1String(name));
@@ -32,8 +37,6 @@ QProcessEnvironment clientEnvironment(const QString &waylandDisplay)
     return env;
 }
 
-} // namespace
-
 Launcher::Launcher(QObject *parent) : QObject(parent) {}
 
 void Launcher::setWaylandDisplay(const QString &display)
@@ -41,16 +44,16 @@ void Launcher::setWaylandDisplay(const QString &display)
     if (display == m_waylandDisplay)
         return;
     m_waylandDisplay = display;
+    currentWaylandDisplay = display;
     emit waylandDisplayChanged();
 }
 
-bool Launcher::launch(const QString &exec, bool terminal)
+bool Launcher::launch(const QString &exec)
 {
-    const QString command =
-        (terminal ? QStringLiteral("exec foot ") : QStringLiteral("exec ")) + exec;
+    const QString command = QStringLiteral("exec ") + exec;
 
     QProcess process;
-    process.setProcessEnvironment(clientEnvironment(m_waylandDisplay));
+    process.setProcessEnvironment(clientEnvironment());
     process.setProgram(QStringLiteral("/bin/sh"));
     process.setArguments({QStringLiteral("-c"), command});
     process.setWorkingDirectory(QDir::homePath());

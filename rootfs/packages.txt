@@ -12,13 +12,13 @@ wireless-regdb
 iw
 
 # shell (shell/): Qt 6 Quick + Wayland compositor, Qt Virtual Keyboard;
-# foot as a first Wayland app, Cascadia Code as the monospace font
+# libvterm for the Terminal app, Cascadia Code as the monospace font
 qt6-base
 qt6-declarative
 qt6-wayland
 qt6-svg
 qt6-virtualkeyboard
-foot
+libvterm
 ttf-cascadia-code
 
 # sound: PipeWire (the shell's volume), ALSA tools for debugging

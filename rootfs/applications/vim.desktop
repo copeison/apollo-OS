@@ -1,0 +1,5 @@
+[Desktop Entry]
+# hidden from the app list: a developer tool, not a phone app (overrides /usr/share/applications)
+Type=Application
+Name=Vim
+Hidden=true

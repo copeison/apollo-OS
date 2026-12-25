@@ -2,6 +2,7 @@
 #include "apps/appmodel.h"
 
 #include "apps/builtinapps.h"
+#include "system/developeroptions.h"
 
 #include <QDir>
 #include <QDirIterator>
@@ -24,6 +25,9 @@ QString iconUrl(const QString &path)
 
 AppModel::AppModel(QObject *parent) : QAbstractListModel(parent)
 {
+    // the Terminal and terminal apps come and go with Settings > For developers > Terminal
+    connect(DeveloperOptions::instance(), &DeveloperOptions::terminalChanged, this,
+            &AppModel::reload);
     reload();
 }
 
@@ -87,7 +91,11 @@ void AppModel::reload()
     beginResetModel();
     m_apps.clear();
 
-    m_apps = builtinApps();
+    const bool terminal = DeveloperOptions::instance()->terminal();
+    for (DesktopEntry &entry : builtinApps()) {
+        if (terminal || entry.id != QLatin1String(terminalAppId))
+            m_apps.append(std::move(entry));
+    }
 
     // earlier dirs (the user's) override later ones (the system's)
     QSet<QString> seen;
@@ -103,7 +111,8 @@ void AppModel::reload()
             if (seen.contains(id))
                 continue;
             seen.insert(id);
-            if (auto entry = DesktopEntry::load(path, id))
+            auto entry = DesktopEntry::load(path, id);
+            if (entry && (terminal || !entry->terminal))
                 m_apps.append(std::move(*entry));
         }
     }

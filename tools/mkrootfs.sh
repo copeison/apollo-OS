@@ -129,6 +129,9 @@ ln -sf /usr/lib/systemd/system/earlyoom.service "$R/etc/systemd/system/multi-use
 for s in s5k3l6 s5k5e9; do
 	install -Dm644 "$ROOT/rootfs/camera/$s.yaml" "$R/usr/share/libcamera/ipa/simple/$s.yaml"
 done
+# app list: developer tools that come with packages (CMake, Vim, the Qt V4L2 utilities) are hidden
+# by entries that override theirs
+install -Dm644 -t "$R/usr/local/share/applications" "$ROOT"/rootfs/applications/*.desktop
 
 # distro packages (rootfs/packages.txt): staged here, installed offline by ginna-firstboot
 "$ROOT/tools/fetch-packages.sh" "$R"

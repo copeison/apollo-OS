@@ -2,6 +2,7 @@
 #pragma once
 
 #include <QObject>
+#include <QProcessEnvironment>
 #include <QString>
 #include <QtQml/qqmlregistration.h>
 
@@ -23,8 +24,12 @@ public:
     QString waylandDisplay() const { return m_waylandDisplay; }
     void setWaylandDisplay(const QString &display);
 
-    // run `exec` (a desktop entry Exec= line) detached; terminal apps run inside foot
-    Q_INVOKABLE bool launch(const QString &exec, bool terminal = false);
+    // run `exec` (a desktop entry Exec= line) detached. Terminal apps are not launched here:
+    // the shell opens them in its Terminal app.
+    Q_INVOKABLE bool launch(const QString &exec);
+
+    // the environment of the shell's clients (apps and the Terminal's programs)
+    static QProcessEnvironment clientEnvironment();
 
 signals:
     void waylandDisplayChanged();

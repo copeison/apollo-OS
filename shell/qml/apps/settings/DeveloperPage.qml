@@ -20,4 +20,13 @@ SettingsPage {
     Note {
         text: "Files normally stays in your home folder. With this ticked it can go anywhere on the phone and change whatever your account is allowed to change."
     }
+    Item { width: 1; height: 8 }
+    WpCheckBox {
+        label: "Terminal"
+        checked: DeveloperOptions.terminal
+        onToggled: (checked) => DeveloperOptions.terminal = checked
+    }
+    Note {
+        text: "Puts the Terminal in your app list, with the apps that run in it. Commands you type there run with your account's rights."
+    }
 }

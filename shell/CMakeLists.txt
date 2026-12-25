@@ -17,6 +17,8 @@ pkg_check_modules(WAYLAND_SERVER REQUIRED IMPORTED_TARGET wayland-server)
 pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse)
 # the cameras
 pkg_check_modules(LIBCAMERA REQUIRED IMPORTED_TARGET libcamera)
+# the Terminal's screen
+pkg_check_modules(VTERM REQUIRED IMPORTED_TARGET vterm)
 
 qt_add_executable(ginna-shell
     src/main.cpp
@@ -25,7 +27,7 @@ qt_add_executable(ginna-shell
     src/compositor/globalversions.cpp
 )
 target_link_libraries(ginna-shell PRIVATE PkgConfig::WAYLAND_SERVER PkgConfig::PULSE PkgConfig::LIBCAMERA
-    ${CMAKE_DL_LIBS})
+    PkgConfig::VTERM util ${CMAKE_DL_LIBS})
 target_link_options(ginna-shell PRIVATE "LINKER:--export-dynamic-symbol=wl_global_create")
 
 # C++ types for the QML (import Ginna.Shell). The QML itself is installed as files and loaded
@@ -73,13 +75,15 @@ qt_add_qml_module(ginna-shell
         src/camera/cameraview.h src/camera/cameraview.cpp
         src/camera/videorecorder.h src/camera/videorecorder.cpp
         src/photos/medialibrary.h src/photos/medialibrary.cpp
+        src/terminal/terminalsession.h src/terminal/terminalsession.cpp
+        src/terminal/terminalview.h src/terminal/terminalview.cpp
 )
 
 # src/ for our own includes ("apps/appmodel.h"); the type folders because qmltyperegistrar includes
 # the QML type headers by file name
 target_include_directories(ginna-shell PRIVATE src src/apps src/launcher src/session
     src/notifications src/device src/system src/network src/audio src/security src/bluetooth
-    src/camera src/photos src/files)
+    src/camera src/photos src/files src/terminal)
 target_link_libraries(ginna-shell PRIVATE Qt6::Gui Qt6::Qml Qt6::Quick Qt6::DBus Qt6::Network
     Qt6::Multimedia
     Qt6::GuiPrivate)  # QPlatformScreen::setPowerState (Display)

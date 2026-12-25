@@ -43,6 +43,19 @@ Rectangle {
             pins = pins.concat([{ appId: appId, size: "medium" }])
         savePins()
     }
+    // tiles of apps that are gone (uninstalled, hidden) are taken off Start: they could not be
+    // unpinned from All apps any more
+    function dropMissingPins() {
+        const kept = pins.filter(p => AppModel.get(p.appId).appId !== undefined)
+        if (kept.length === pins.length)
+            return
+        pins = kept
+        savePins()
+    }
+    Connections {
+        target: AppModel
+        function onCountChanged() { shell.dropMissingPins() }
+    }
     function cycleSize(index) {
         const next = { medium: "wide", wide: "small", small: "medium" }
         const p = pins.slice()
@@ -58,6 +71,7 @@ Rectangle {
         Theme.clock24 = timeSettings.clock24
         Theme.accentName = settings.accent
         try { pins = JSON.parse(settings.pins) } catch (e) { pins = [] }
+        dropMissingPins()
         if (!pins.length) {
             // first run: pin the first few apps
             const p = []
@@ -84,7 +98,17 @@ Rectangle {
             openBuiltin(app.exec.slice(6))
             return
         }
-        Launcher.launch(app.exec, app.terminal)
+        if (app.terminal) {
+            // apps that run in a terminal open in the Terminal (Settings > For developers)
+            if (!DeveloperOptions.terminal)
+                return
+            openBuiltin("terminal")
+            const w = windows.find(w => w.builtin === "terminal")
+            if (w)
+                w.item.runCommand(app.exec, app.name)
+            return
+        }
+        Launcher.launch(app.exec)
         launchTimeout.restart()
     }
     // built-in apps (qml/apps/<name>/<Name>App.qml): one instance each, kept like a window
@@ -101,6 +125,9 @@ Rectangle {
             }
             const item = component.createObject(appLayer)
             item.anchors.fill = appLayer
+            // apps that can end themselves (the Terminal, when its last session exits)
+            if ("closeRequested" in item)
+                item.closeRequested.connect(() => removeWindow(item))
             // apps that must know when they can be seen (the camera)
             if ("foreground" in item)
                 item.foreground = Qt.binding(() => shell.appShown && !shell.locked && Display.on
