@@ -39,5 +39,13 @@ algorithms:
                 -0.091,  1.210, -0.119,
                  0.079, -0.464,  1.385 ]
   - Adjust:
+  # Agc must stay last: its digital gain rides on the gains the others set.
+  # Exposure up to exposureNormal (30 fps), then gain up to gainNormal, then a
+  # longer frame up to exposureMax (15 fps), then the rest of the analogue gain,
+  # then digital gain (times in microseconds).
   - Agc:
+      exposureNormal: 33333
+      gainNormal: 4.0
+      exposureMax: 66666
+      digitalGainMax: 4.0
 ...

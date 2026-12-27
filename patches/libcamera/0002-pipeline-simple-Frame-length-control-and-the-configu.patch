@@ -1,0 +1,202 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: copeison <184175589+copeison@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 06:14:35 -0600
+Subject: [PATCH 2/3] pipeline: simple: Frame length control and the configured
+ mode for the soft IPA
+
+The soft IPA could not lengthen the frame, so its longest exposure was
+the mode's frame, and it took the line length from whichever mode the
+sensor had at init, so the exposure time it reported was wrong.
+
+- pass the configured mode's sensor info to the IPA at configure
+- let the IPA set VBLANK, through the delayed controls, written before
+  the exposure so the sensor accepts the longer exposure
+- start every format change from the mode's own frame length: a sensor
+  keeps a lengthened frame when the mode does not change, and the
+  exposure limits read afterwards would describe that frame
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ include/libcamera/ipa/soft.mojom              |  1 +
+ src/ipa/simple/ipa_context.h                  | 18 ++++++++++++++++++
+ src/ipa/simple/soft_simple.cpp                | 18 ++++++++++++++++++
+ src/libcamera/pipeline/simple/simple.cpp      | 18 ++++++++++++++++++
+ src/libcamera/sensor/camera_sensor_legacy.cpp | 12 ++++++++++++
+ 5 files changed, 67 insertions(+)
+
+diff --git a/include/libcamera/ipa/soft.mojom b/include/libcamera/ipa/soft.mojom
+index 77328c5..9978826 100644
+--- a/include/libcamera/ipa/soft.mojom
++++ b/include/libcamera/ipa/soft.mojom
+@@ -10,6 +10,7 @@ import "include/libcamera/ipa/core.mojom";
+ 
+ struct IPAConfigInfo {
+ 	libcamera.ControlInfoMap sensorControls;
++	libcamera.IPACameraSensorInfo sensorInfo;
+ };
+ 
+ interface IPASoftInterface {
+diff --git a/src/ipa/simple/ipa_context.h b/src/ipa/simple/ipa_context.h
+index 8ccfacb..586b359 100644
+--- a/src/ipa/simple/ipa_context.h
++++ b/src/ipa/simple/ipa_context.h
+@@ -26,9 +26,21 @@ namespace ipa::soft {
+ 
+ struct IPASessionConfiguration {
+ 	struct {
++		/* exposureMax: the longest the mode's default frame allows */
+ 		int32_t exposureMin, exposureMax;
+ 		double againMin, againMax, again10, againMinStep;
+ 		utils::Duration lineDuration;
++		/* the frame can be lengthened (vertical blanking) */
++		bool hasVblank;
++		int32_t vblankMin, vblankMax;
++		/*
++		 * The exposure plan, in lines: up to exposureNormal first, then
++		 * analogue gain up to gainNormal, then up to exposureLong (a
++		 * longer frame), then analogue gain up to againMax, then
++		 * digital gain up to dgainMax.
++		 */
++		int32_t exposureNormal, exposureLong;
++		double gainNormal, dgainMax;
+ 	} agc;
+ 	struct {
+ 		std::optional<uint8_t> level;
+@@ -39,6 +51,8 @@ struct IPAActiveState {
+ 	struct {
+ 		int32_t exposure;
+ 		double again;
++		int32_t vblank;
++		double dgain;
+ 		bool valid;
+ 	} agc;
+ 
+@@ -69,8 +83,12 @@ struct IPAFrameContext : public FrameContext {
+ 	struct {
+ 		int32_t exposure;
+ 		double gain;
++		int32_t vblank;
+ 	} sensor;
+ 
++	/* the digital gain the ISP applied to this frame */
++	double dgain;
++
+ 	RGB<float> gains;
+ 
+ 	float gamma;
+diff --git a/src/ipa/simple/soft_simple.cpp b/src/ipa/simple/soft_simple.cpp
+index 629e1a3..ae89fbf 100644
+--- a/src/ipa/simple/soft_simple.cpp
++++ b/src/ipa/simple/soft_simple.cpp
+@@ -202,6 +202,8 @@ int IPASoftSimple::init(const IPASettings &settings,
+ int IPASoftSimple::configure(const IPAConfigInfo &configInfo)
+ {
+ 	sensorInfoMap_ = configInfo.sensorControls;
++	/* the configured mode's (init() saw whichever was set then) */
++	context_.sensorInfo = configInfo.sensorInfo;
+ 
+ 	const ControlInfo &exposureInfo = sensorInfoMap_.find(V4L2_CID_EXPOSURE)->second;
+ 	const ControlInfo &gainInfo = sensorInfoMap_.find(V4L2_CID_ANALOGUE_GAIN)->second;
+@@ -220,6 +222,17 @@ int IPASoftSimple::configure(const IPAConfigInfo &configInfo)
+ 		context_.configuration.agc.exposureMin = 1;
+ 	}
+ 
++	const auto vblankInfo = sensorInfoMap_.find(V4L2_CID_VBLANK);
++	context_.configuration.agc.hasVblank = vblankInfo != sensorInfoMap_.end();
++	if (context_.configuration.agc.hasVblank) {
++		/* the mode's default frame is the shortest the IPA uses */
++		context_.configuration.agc.vblankMin =
++			std::max(vblankInfo->second.min().get<int32_t>(),
++				 vblankInfo->second.def().get<int32_t>());
++		context_.configuration.agc.vblankMax =
++			vblankInfo->second.max().get<int32_t>();
++	}
++
+ 	int32_t againMin = gainInfo.min().get<int32_t>();
+ 	int32_t againMax = gainInfo.max().get<int32_t>();
+ 	int32_t againDef = gainInfo.def().get<int32_t>();
+@@ -305,6 +318,9 @@ void IPASoftSimple::processStats(const uint32_t frame,
+ 		sensorControls.get(V4L2_CID_EXPOSURE).get<int32_t>();
+ 	int32_t again = sensorControls.get(V4L2_CID_ANALOGUE_GAIN).get<int32_t>();
+ 	frameContext.sensor.gain = camHelper_ ? camHelper_->gain(again) : again;
++	frameContext.sensor.vblank = sensorControls.contains(V4L2_CID_VBLANK)
++		? sensorControls.get(V4L2_CID_VBLANK).get<int32_t>()
++		: context_.configuration.agc.vblankMin;
+ 
+ 	ControlList metadata(controls::controls);
+ 	for (const auto &algo : algorithms())
+@@ -324,6 +340,8 @@ void IPASoftSimple::processStats(const uint32_t frame,
+ 	ctrls.set(V4L2_CID_EXPOSURE, frameContext.sensor.exposure);
+ 	ctrls.set(V4L2_CID_ANALOGUE_GAIN,
+ 		  static_cast<int32_t>(camHelper_ ? camHelper_->gainCode(againNew) : againNew));
++	if (context_.configuration.agc.hasVblank)
++		ctrls.set(V4L2_CID_VBLANK, frameContext.sensor.vblank);
+ 
+ 	setSensorControls.emit(ctrls);
+ }
+diff --git a/src/libcamera/pipeline/simple/simple.cpp b/src/libcamera/pipeline/simple/simple.cpp
+index e26f438..3acc7d8 100644
+--- a/src/libcamera/pipeline/simple/simple.cpp
++++ b/src/libcamera/pipeline/simple/simple.cpp
+@@ -570,6 +570,12 @@ SimpleCameraData::SimpleCameraData(SimplePipelineHandler *pipe,
+ 		{ V4L2_CID_ANALOGUE_GAIN, { delays.gainDelay, false } },
+ 		{ V4L2_CID_EXPOSURE, { delays.exposureDelay, false } },
+ 	};
++	/*
++	 * The IPA lengthens the frame (vertical blanking) for exposures longer
++	 * than the mode's frame allows; written before the exposure.
++	 */
++	if (sensor_->controls().count(V4L2_CID_VBLANK))
++		params[V4L2_CID_VBLANK] = { delays.vblankDelay, true };
+ 	delayedCtrls_ = std::make_unique<DelayedControls>(sensor_->device(), params);
+ 
+ 	LOG(SimplePipeline, Debug)
+@@ -1053,6 +1059,15 @@ void SimpleCameraData::setSensorControls(const ControlList &sensorControls)
+ 	 * Both problems should be fixed.
+ 	 */
+ 	if (!frameStartEmitter_) {
++		/*
++		 * A longer frame first: the exposure is checked against the
++		 * frame length the sensor has when it is set.
++		 */
++		if (sensorControls.contains(V4L2_CID_VBLANK)) {
++			ControlList vblank(sensor_->controls());
++			vblank.set(V4L2_CID_VBLANK, sensorControls.get(V4L2_CID_VBLANK));
++			sensor_->setControls(&vblank);
++		}
+ 		ControlList ctrls(sensorControls);
+ 		sensor_->setControls(&ctrls);
+ 	}
+@@ -1605,6 +1620,9 @@ int SimplePipelineHandler::configure(Camera *camera, CameraConfiguration *c)
+ 	} else {
+ 		ipa::soft::IPAConfigInfo configInfo;
+ 		configInfo.sensorControls = data->sensor_->controls();
++		ret = data->sensor_->sensorInfo(&configInfo.sensorInfo);
++		if (ret)
++			return ret;
+ 		return data->swIsp_->configure(inputCfg, outputCfgs, configInfo);
+ 	}
+ }
+diff --git a/src/libcamera/sensor/camera_sensor_legacy.cpp b/src/libcamera/sensor/camera_sensor_legacy.cpp
+index 6a68382..c181169 100644
+--- a/src/libcamera/sensor/camera_sensor_legacy.cpp
++++ b/src/libcamera/sensor/camera_sensor_legacy.cpp
+@@ -772,6 +772,18 @@ int CameraSensorLegacy::setFormat(V4L2SubdeviceFormat *format, Transform transfo
+ 			return ret;
+ 	}
+ 
++	/*
++	 * Start from the mode's own frame length: a sensor keeps a frame
++	 * lengthened for a long exposure when the mode does not change, and
++	 * the exposure limits read after this would describe that frame.
++	 */
++	const auto vblank = subdev_->controls().find(V4L2_CID_VBLANK);
++	if (vblank != subdev_->controls().end()) {
++		ControlList ctrls(subdev_->controls());
++		ctrls.set(V4L2_CID_VBLANK, vblank->second.def());
++		subdev_->setControls(&ctrls);
++	}
++
+ 	/* Apply format on the subdev. */
+ 	int ret = subdev_->setFormat(pad_, format);
+ 	if (ret)

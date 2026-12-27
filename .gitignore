@@ -1,3 +1,4 @@
 kernel/
 out/
 dl/
+/libcamera/
