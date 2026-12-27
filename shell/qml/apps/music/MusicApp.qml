@@ -15,6 +15,11 @@ Rectangle {
     color: Theme.background
 
     property string source: "local"          // "local" | "jellyfin"
+    // set by the shell: the app can be seen (shown, unlocked, the screen on)
+    property bool foreground: false
+    // where the song is, only while the app can be seen: every change would draw a frame, and
+    // with the screen off each one fails (and costs battery)
+    readonly property real playPosition: foreground ? MusicPlayer.position : 0
     readonly property bool remote: source === "jellyfin"
     property var pages: []                   // DetailPages, the top one last
 
@@ -730,6 +735,7 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         z: 2
+        position: app.playPosition
         onOpen: nowPlaying.open()
     }
 
@@ -778,6 +784,7 @@ Rectangle {
         width: parent.width
         height: parent.height
         z: 4
+        position: app.playPosition
         onSongMenu: (song, index) => app.songMenu(song, { queue: index })
     }
 

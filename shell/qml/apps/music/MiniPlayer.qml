@@ -9,6 +9,8 @@ import "../../components"
 Rectangle {
     id: bar
     signal open()
+    // where the song is (ms): the app's, which holds still while it cannot be seen
+    property real position: 0
 
     height: MusicPlayer.hasSong ? 56 : 0
     visible: height > 0
@@ -17,7 +19,7 @@ Rectangle {
     Rectangle {
         anchors.top: parent.top
         height: 2
-        width: MusicPlayer.duration > 0 ? parent.width * MusicPlayer.position / MusicPlayer.duration : 0
+        width: MusicPlayer.duration > 0 ? parent.width * bar.position / MusicPlayer.duration : 0
         color: Theme.accent
     }
 

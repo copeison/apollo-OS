@@ -1,4 +1,5 @@
 import QtQuick
+import Ginna.Shell
 
 import "../style"
 
@@ -25,7 +26,6 @@ Item {
 
     SequentialAnimation {
         id: scroll
-        running: marquee.overflow > 0 && marquee.visible
         loops: Animation.Infinite
         PropertyAction { target: label; property: "x"; value: 0 }
         PauseAnimation { duration: marquee.pause }
@@ -39,12 +39,20 @@ Item {
         PauseAnimation { duration: marquee.pause }
     }
 
+    // started and stopped here only (a running: binding would break on the first restart);
+    // not while the screen is off: each step would draw a frame that cannot be shown
     onTextChanged: restart()
-    onWidthChanged: restart()
+    onOverflowChanged: restart()
+    onVisibleChanged: restart()
+    Connections {
+        target: Display
+        function onOnChanged() { marquee.restart() }
+    }
+    Component.onCompleted: restart()
     function restart() {
         scroll.stop()
         label.x = 0
-        if (overflow > 0 && visible)
+        if (overflow > 0 && visible && Display.on)
             scroll.start()
     }
 }

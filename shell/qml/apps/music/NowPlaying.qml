@@ -13,6 +13,8 @@ Rectangle {
     color: Theme.background
     property bool showQueue: false
     property bool shown: false
+    // where the song is (ms): the app's, which holds still while it cannot be seen
+    property real position: 0
     signal songMenu(var song, int index)
 
     // up from the mini player, settling as it fades in; down again when it closes
@@ -130,7 +132,7 @@ Rectangle {
             // without this the knob jumps back to the old place for a moment)
             property real pendingValue: -1
             readonly property real live: MusicPlayer.duration > 0
-                ? Math.max(0, Math.min(1, MusicPlayer.position / MusicPlayer.duration)) : 0
+                ? Math.max(0, Math.min(1, page.position / MusicPlayer.duration)) : 0
             readonly property real value: dragging ? dragValue : pendingValue >= 0 ? pendingValue : live
             Timer {
                 id: pendingTimer
@@ -138,12 +140,15 @@ Rectangle {
                 onTriggered: seek.pendingValue = -1
             }
             Connections {
-                target: MusicPlayer
+                target: page
                 function onPositionChanged() {
                     if (seek.pendingValue >= 0 && MusicPlayer.duration > 0
-                            && Math.abs(MusicPlayer.position - seek.pendingValue * MusicPlayer.duration) < 1000)
+                            && Math.abs(page.position - seek.pendingValue * MusicPlayer.duration) < 1000)
                         seek.pendingValue = -1
                 }
+            }
+            Connections {
+                target: MusicPlayer
                 function onCurrentChanged() { seek.pendingValue = -1 }
             }
             Rectangle {

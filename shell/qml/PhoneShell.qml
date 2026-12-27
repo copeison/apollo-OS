@@ -305,18 +305,33 @@ Rectangle {
                 powerOff.hide()
                 return
             }
-            if (Display.on) {
-                shell.lock()
-                Display.on = false
+            if (screenOffTimer.running) {
+                // pressed again while it was going off: stay on
+                screenOffTimer.stop()
+            } else if (Display.on) {
+                shell.screenOff()
             } else {
                 Display.on = true
             }
         }
     }
+    // lock, then turn the panel off once what closes with the lock (the keyboard, the action
+    // center, the status bar's shade) has finished moving: frames drawn after the panel is off
+    // all fail
+    function screenOff() {
+        shell.lock()
+        screenOffTimer.restart()
+    }
+    Timer {
+        id: screenOffTimer
+        interval: 350
+        onTriggered: Display.on = false
+    }
     // held: slide down to power off (waking the screen for it)
     Connections {
         target: PowerKey
         function onLongPressed() {
+            screenOffTimer.stop()
             if (!Display.on)
                 Display.on = true
             Display.poke()
@@ -339,8 +354,8 @@ Rectangle {
     Connections {
         target: Display
         function onIdle() {
-            shell.lock()
-            Display.on = false
+            if (!screenOffTimer.running)
+                shell.screenOff()
         }
     }
 
