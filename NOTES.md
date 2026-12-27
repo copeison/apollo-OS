@@ -11,8 +11,15 @@ hardware findings: memory map, panel, touch protocol, eMMC/GPT rules, pstore deb
   changes need `fastboot flash boot`; keep the previous image (out/boot.img) to flash back.
 
 ## Layout
+- kernel/ and libcamera/ are submodules (github copeison/apollo-linux and apollo-libcamera, branch
+  apollo in both: the upstream release + our commits). `git submodule update --init` after a clone.
+  Work in the submodule on branch apollo, push it, then commit the new submodule commit here (push
+  the submodule first, or the main repo points at a commit GitHub doesn't have). For libcamera also
+  set _commit in rootfs/libcamera/PKGBUILD.
 - kernel/  upstream Linux 7.4 + picked msm8953-mainline patches (cherry-pick -x) + ours, branch
-  ginna-7.4 (dts sdm632-motorola-ginna.dts, config ginna_arch.config). Old 6.19 branch: ginna-arch.
+  apollo (was ginna-7.4 → ginna-camera; dts sdm632-motorola-ginna.dts, config ginna_arch.config).
+  Old 6.19 branch: ginna-arch.
+- libcamera/  libcamera v0.7.2 + ours (S5K3L6/S5K5E9 support, frame length control, auto exposure).
   Patches picked from msm8953-mainline (origin/7.1.3/main): APCS CPU clock driver + bindings, CPR4,
   qcom-cpufreq-nvmem msm8953, icc-clk OPP, PM8953 in qcom-spmi-pmic (2 USIDs, else pmic@1 and its
   regulators never probe), and the msm8953 dts parts (QFPROM, idle states, PSCI domains, APC

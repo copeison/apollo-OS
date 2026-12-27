@@ -1,0 +1,8 @@
+[submodule "kernel"]
+	path = kernel
+	url = https://github.com/copeison/apollo-linux.git
+	branch = apollo
+[submodule "libcamera"]
+	path = libcamera
+	url = https://github.com/copeison/apollo-libcamera.git
+	branch = apollo

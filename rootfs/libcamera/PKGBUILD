@@ -1,8 +1,11 @@
 # Apollo OS build of libcamera: the simple pipeline (GPU software ISP) with
-# the ginna sensors and a fuller auto exposure (see the patches). It replaces
+# the ginna sensors and a fuller auto exposure (see the libcamera submodule). It replaces
 # Arch's libcamera, libcamera-ipa and libcamera-tools, built for the simple
-# pipeline only, and carries the ginna tuning files. Regenerate the patches
-# from the libcamera/ tree with tools/export-patches.sh libcamera.
+# pipeline only, and carries the ginna tuning files.
+#
+# The source is the libcamera submodule's repository (upstream plus our
+# commits on branch apollo). After committing there, set _commit to the
+# submodule's new commit (git -C libcamera rev-parse HEAD) and bump pkgrel.
 #
 # Build it on the phone:  makepkg -s   (then pacman -U the three packages)
 
@@ -14,34 +17,20 @@ pkgdesc='A complex camera support library for Linux (Apollo OS build)'
 arch=(aarch64)
 url='https://libcamera.org/'
 license=(LGPL-2.1-or-later GPL-2.0-or-later BSD-2-Clause CC-BY-SA-4.0)
-makedepends=(meson python-yaml python-jinja python-ply openssl
+makedepends=(git meson python-yaml python-jinja python-ply openssl
              gnutls libyaml libelf libunwind libglvnd systemd-libs
              libevent libjpeg-turbo libdrm sdl2 libtiff)
 # the IPA module is signed at install time: stripping it afterwards would
 # break the signature and libcamera would run it in a separate process
 options=(!strip !debug)
-source=("libcamera-v$pkgver.tar.gz::https://gitlab.freedesktop.org/camera/libcamera/-/archive/v$pkgver/libcamera-v$pkgver.tar.gz"
-        0001-libcamera-Samsung-S5K3L6-and-S5K5E9-sensor-support.patch
-        0002-pipeline-simple-Frame-length-control-and-the-configu.patch
-        0003-ipa-simple-agc-Exposure-plan-digital-gain-faster-con.patch
+_commit=4b8f9ec7abd89cf13c85bc41244604ba308399d4
+source=("libcamera::git+https://github.com/copeison/apollo-libcamera.git#commit=$_commit"
         s5k3l6.yaml
         s5k5e9.yaml)
-sha256sums=('64881a4bafbda02f34861153d8f0d42be9ff46f5598408f9b585b07a10c448c9'
-            SKIP SKIP SKIP SKIP SKIP)
-
-prepare() {
-  cd libcamera-v$pkgver
-  # the patches are patches/libcamera/ in the Apollo OS repository
-  local p
-  for p in "${source[@]}"; do
-    if [[ $p == *.patch ]]; then
-      patch -Np1 -i "../$p"
-    fi
-  done
-}
+sha256sums=(SKIP SKIP SKIP)
 
 build() {
-  arch-meson libcamera-v$pkgver build \
+  arch-meson libcamera build \
     -Dpipelines=simple \
     -Dipas=simple \
     -Dsoftisp-gpu=enabled \
@@ -86,7 +75,7 @@ package_libcamera() {
   _files usr/include usr/lib/libcamera*.so* usr/lib/pkgconfig \
     usr/share/libcamera usr/bin/libcamerify
   install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" \
-    "$srcdir/libcamera-v$pkgver"/LICENSES/{BSD-3-Clause,Linux-syscall-note,MIT}.txt
+    "$srcdir/libcamera"/LICENSES/{BSD-3-Clause,Linux-syscall-note,MIT}.txt
 }
 
 package_libcamera-ipa() {
@@ -95,7 +84,7 @@ package_libcamera-ipa() {
   _install_all
   _files usr/lib/libcamera usr/libexec/libcamera
   install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" \
-    "$srcdir/libcamera-v$pkgver"/LICENSES/BSD-2-Clause.txt
+    "$srcdir/libcamera"/LICENSES/BSD-2-Clause.txt
 }
 
 package_libcamera-tools() {
@@ -104,5 +93,5 @@ package_libcamera-tools() {
   _install_all
   _files usr/bin
   install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" \
-    "$srcdir/libcamera-v$pkgver"/LICENSES/BSD-2-Clause.txt
+    "$srcdir/libcamera"/LICENSES/BSD-2-Clause.txt
 }
