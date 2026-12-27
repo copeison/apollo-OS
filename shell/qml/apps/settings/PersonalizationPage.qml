@@ -6,7 +6,8 @@ import Ginna.Shell
 import "../../style"
 import "../../components"
 
-// Personalization: the accent colour (Start tiles, toggles, highlights everywhere), Start's
+// Personalization: the accent colour (Start tiles, toggles, highlights everywhere), how many
+// medium tiles fit side by side on Start, Start's
 // background, as Windows 10 Mobile has it (none, a full-screen picture behind see-through tiles,
 // or a tile picture seen only through the tiles) and the lock screen's (accent colour or a photo).
 SettingsPage {
@@ -21,6 +22,7 @@ SettingsPage {
         id: settings
         category: "start"
         property string accent: "cobalt"
+        property int tilesPerRow: 2
     }
 
     Text {
@@ -51,6 +53,28 @@ SettingsPage {
                     }
                 }
             }
+        }
+    }
+
+    // ---- Start layout ----
+    Item { width: 1; height: 12 }
+    Text {
+        text: "Tiles per row"
+        color: Theme.subtle
+        font.family: Theme.fontRegular
+        font.pixelSize: Theme.fontBody
+    }
+    RadioList {
+        width: parent.width
+        value: String(Theme.tilesPerRow)
+        options: [
+            { label: "2 tiles", value: "2" },
+            { label: "3 tiles", value: "3" },
+            { label: "4 tiles", value: "4" }
+        ]
+        onChosen: (n) => {
+            Theme.tilesPerRow = Number(n)
+            settings.tilesPerRow = Number(n)
         }
     }
 

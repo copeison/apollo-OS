@@ -14,6 +14,8 @@ import "../components"
 Item {
     id: lock
     property bool locked: true
+    // the Music app is open (PhoneShell)
+    property bool musicOpen: false
     property real lift: 0           // 0: covering the screen, 1: gone above it
     signal unlocked()
     // it is going away: as the sheet starts its last lift, or as the PIN is accepted
@@ -249,7 +251,28 @@ Item {
         width: parent.width - 2 * Theme.pageMargin - 16
         height: implicitHeight
         opacity: 1 - lock.lift * 2
-        visible: MusicPlayer.hasSong && !lock.asking
+        visible: MusicPlayer.hasSong && (MusicPlayer.playing || lock.musicActive) && !lock.asking
+    }
+    // the song shows while it plays, and after a pause while the Music app is open, for at most
+    // ten minutes; not for a queue left from before a restart or once the app is closed (the
+    // action center still has it)
+    property bool musicActive: false
+    Connections {
+        target: MusicPlayer
+        function onPlayingChanged() {
+            if (MusicPlayer.playing) {
+                lock.musicActive = true
+                pausedTimer.stop()
+            } else {
+                pausedTimer.restart()
+            }
+        }
+    }
+    onMusicOpenChanged: if (!musicOpen && !MusicPlayer.playing) musicActive = false
+    Timer {
+        id: pausedTimer
+        interval: 10 * 60 * 1000
+        onTriggered: if (!MusicPlayer.playing) lock.musicActive = false
     }
 
     Timer {

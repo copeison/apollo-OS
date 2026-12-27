@@ -1,9 +1,15 @@
 import QtQuick
 
 import "../style"
+import "live"
 
 // A Start tile: accent square with the app icon (or its initial) and, from medium size up,
 // the name in the bottom-left corner. Tilts towards the touch point while pressed.
+//
+// Live tiles: from medium size up a tile slides its faces up one after another, every few
+// seconds while Start is on screen (`live`): the icon face, then the faces of its liveContent
+// (an Item of LiveFaces, like live/PhotosLive) and its app's newest notification. The count of
+// the app's notifications shows in the bottom-right corner at every size.
 Item {
     id: tile
     property string label
@@ -15,15 +21,113 @@ Item {
     property url picture: ""
     property size pictureSize
     property point pictureOffset
+    // live tile
+    property Component liveContent: null
+    property var notification: null         // { count, summary, body }: the app's newest
+    property bool live: false               // Start is on screen: the faces may turn
+    readonly property int badge: notification ? notification.count : 0
     signal clicked()
     signal held()
+
+    // ---- turning the faces ----
+    property Item current: front
+
+    function availableFaces() {
+        const faces = []
+        if (content.item) {
+            for (const child of content.item.children) {
+                if (child.isLiveFace && child.ready)
+                    faces.push(child)
+            }
+        }
+        if (notificationFace.ready)
+            faces.push(notificationFace)
+        const showFront = !content.item || content.item.showFront !== false || !faces.length
+        return showFront ? [front].concat(faces) : faces
+    }
+    function turn() {
+        const faces = availableFaces()
+        const next = faces[(faces.indexOf(current) + 1) % faces.length]
+        if (next !== current)
+            showFace(next, true)
+    }
+    function showFace(next, animate) {
+        if (slide.running) {
+            slide.complete()
+            park(slideOut.target)
+        }
+        const old = current
+        current = next
+        if (animate) {
+            slideOut.target = old
+            slideIn.target = next
+            slide.restart()
+        } else {
+            next.y = 0
+            park(old)
+        }
+    }
+    // below the tile, waiting for its turn
+    function park(face) {
+        if (!face || face === current || face.y === face.height)
+            return
+        face.y = face.height
+        face.retired()
+    }
+    // straight back to the icon face (it went small, its live content went away)
+    function reset() {
+        if (current !== front)
+            showFace(front, false)
+    }
+
+    onSizeChanged: if (size === "small") reset()
+    onHeightChanged: {
+        if (slide.running) {
+            slide.complete()
+            park(slideOut.target)
+        }
+        for (const f of [front, notificationFace].concat(content.item ? Array.from(content.item.children) : []))
+            if (f.isLiveFace)
+                f.y = f === current ? 0 : f.height
+    }
+    onLiveChanged: if (live && availableFaces().indexOf(current) < 0) reset()
+
+    Timer {
+        // a little different for every tile, so they don't all turn at once
+        interval: 5000 + Math.random() * 5000
+        repeat: true
+        running: tile.live && tile.size !== "small"
+        onTriggered: {
+            interval = 5000 + Math.random() * 5000
+            tile.turn()
+        }
+    }
+    ParallelAnimation {
+        id: slide
+        NumberAnimation {
+            id: slideOut
+            property: "y"
+            to: -tile.height
+            duration: 700
+            easing.type: Easing.OutQuint
+        }
+        NumberAnimation {
+            id: slideIn
+            property: "y"
+            from: tile.height
+            to: 0
+            duration: 700
+            easing.type: Easing.OutQuint
+        }
+        onFinished: tile.park(slideOut.target)
+    }
 
     Rectangle {
         id: face
         anchors.fill: parent
         color: tile.picture != "" ? "transparent" : tile.tileColor
         antialiasing: true
-        clip: tile.picture != ""
+        clip: true
 
         Image {
             x: -tile.pictureOffset.x
@@ -36,30 +140,80 @@ Item {
             asynchronous: true
         }
 
-        Image {
-            id: img
-            anchors.centerIn: parent
-            anchors.verticalCenterOffset: tile.size === "small" ? 0 : -6
-            width: tile.size === "small" ? parent.width * 0.5 : Math.min(parent.width, parent.height) * 0.42
-            height: width
-            source: tile.icon
-            sourceSize: Qt.size(width * 2, height * 2)
-            fillMode: Image.PreserveAspectFit
-            smooth: true
-            visible: status === Image.Ready
+        LiveFace {
+            id: front
+            y: 0
+            Image {
+                id: img
+                anchors.centerIn: parent
+                anchors.verticalCenterOffset: tile.size === "small" ? 0 : -6
+                width: tile.size === "small" ? parent.width * 0.5 : Math.min(parent.width, parent.height) * 0.42
+                height: width
+                source: tile.icon
+                sourceSize: Qt.size(width * 2, height * 2)
+                fillMode: Image.PreserveAspectFit
+                smooth: true
+                visible: status === Image.Ready
+            }
+            Text {
+                anchors.centerIn: img
+                visible: !img.visible
+                text: tile.label.length ? tile.label[0].toUpperCase() : ""
+                color: Theme.foreground
+                font.family: Theme.fontLight
+                font.pixelSize: img.height * 0.9
+            }
         }
-        Text {
-            anchors.centerIn: img
-            visible: !img.visible
-            text: tile.label.length ? tile.label[0].toUpperCase() : ""
-            color: Theme.foreground
-            font.family: Theme.fontLight
-            font.pixelSize: img.height * 0.9
+
+        Loader {
+            id: content
+            anchors.fill: parent
+            active: tile.liveContent !== null && tile.size !== "small"
+            sourceComponent: tile.liveContent
+            onItemChanged: if (!item) tile.reset()
         }
+
+        // the app's newest notification
+        LiveFace {
+            id: notificationFace
+            ready: tile.size !== "small" && tile.notification !== null
+                   && ((tile.notification.summary || "") !== "" || (tile.notification.body || "") !== "")
+            onReadyChanged: if (!ready && tile.current === notificationFace) tile.reset()
+            Column {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.margins: 8
+                spacing: 2
+                Text {
+                    width: parent.width
+                    text: tile.notification ? tile.notification.summary || "" : ""
+                    visible: text !== ""
+                    color: Theme.foreground
+                    font.family: Theme.fontSemibold
+                    font.pixelSize: Theme.fontBody
+                    elide: Text.ElideRight
+                }
+                Text {
+                    width: parent.width
+                    text: tile.notification ? tile.notification.body || "" : ""
+                    visible: text !== ""
+                    color: Theme.foreground
+                    opacity: 0.8
+                    font.family: Theme.fontRegular
+                    font.pixelSize: Theme.fontTile
+                    wrapMode: Text.Wrap
+                    // leave the bottom line for the name
+                    maximumLineCount: Math.max(1, Math.floor((notificationFace.height - 52) / 15))
+                    elide: Text.ElideRight
+                }
+            }
+        }
+
         Text {
-            visible: tile.size !== "small"
+            visible: tile.size !== "small" && !tile.current.hideLabel
             anchors.left: parent.left
-            anchors.right: parent.right
+            anchors.right: badgeText.visible ? badgeText.left : parent.right
             anchors.bottom: parent.bottom
             anchors.margins: 6
             text: tile.label
@@ -67,6 +221,17 @@ Item {
             color: Theme.foreground
             font.family: Theme.fontRegular
             font.pixelSize: Theme.fontTile
+        }
+        Text {
+            id: badgeText
+            visible: tile.badge > 0
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.margins: tile.size === "small" ? 3 : 6
+            text: tile.badge > 99 ? "99+" : tile.badge
+            color: Theme.foreground
+            font.family: Theme.fontRegular
+            font.pixelSize: tile.size === "small" ? Theme.fontCaption - 1 : Theme.fontTile
         }
 
         // tilt: rotate away from the press point

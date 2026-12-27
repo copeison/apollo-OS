@@ -53,7 +53,9 @@ QtObject {
     readonly property int navBarHeight: 48
     readonly property int pageMargin: 12
     readonly property int tileGutter: 4
-    readonly property int tileColumns: 4      // small-tile columns on Start
+    // medium tiles side by side on Start: 2, 3 or 4 (Settings > Personalization)
+    property int tilesPerRow: 2
+    readonly property int tileColumns: tilesPerRow * 2  // small-tile columns on Start
     readonly property int keyboardHeight: 236  // four rows of keys at full width
     readonly property int keyGap: 2           // space around each key face
     readonly property int fontKey: 22

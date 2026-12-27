@@ -66,6 +66,9 @@ QVariantList NotificationModel::apps() const
             {QStringLiteral("icon"),
              n.iconPath.isEmpty() ? QString() : QStringLiteral("file://") + n.iconPath},
             {QStringLiteral("count"), 1},
+            // the group's newest, which is its first (Start's live tiles)
+            {QStringLiteral("summary"), n.summary},
+            {QStringLiteral("body"), n.body},
         });
     }
     return result;

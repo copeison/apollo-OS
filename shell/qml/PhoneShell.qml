@@ -20,6 +20,7 @@ Rectangle {
         category: "start"
         property string pins: ""            // JSON [{ appId, size }]
         property string accent: "cobalt"
+        property int tilesPerRow: 2
     }
     Settings {
         id: timeSettings
@@ -70,6 +71,7 @@ Rectangle {
         Display.idleTimeout = displaySettings.timeout
         Theme.clock24 = timeSettings.clock24
         Theme.accentName = settings.accent
+        Theme.tilesPerRow = Math.max(2, Math.min(4, settings.tilesPerRow))
         try { pins = JSON.parse(settings.pins) } catch (e) { pins = [] }
         // built-in apps were "ginna-<name>.desktop" before the rename to Apollo OS
         if (pins.some(p => p.appId.startsWith("ginna-"))) {
@@ -484,6 +486,7 @@ Rectangle {
         id: lockScreen
         anchors.fill: parent
         z: 4.5
+        musicOpen: shell.windows.some(w => w.builtin === "music")
         // the desktop preview starts unlocked
         locked: !Session.previewMode
         onUnlocked: {
@@ -557,6 +560,8 @@ Rectangle {
             StartScreen {
                 id: startScreen
                 pins: shell.pins
+                live: Display.on && !shell.locked && !shell.appShown && !switcher.shown
+                      && !actionCenter.isOpen && pager.currentIndex === 0
                 onLaunch: (app) => shell.launch(app)
                 onPinMenu: (pin, index) => shell.cycleSize(index)
                 onAllApps: shell.showAllApps(false)

@@ -19,7 +19,8 @@ class NotificationModel : public QAbstractListModel
     QML_NAMED_ELEMENT(Notifications)
     QML_SINGLETON
     Q_PROPERTY(int count READ count NOTIFY countChanged)
-    // per app, in list order: [{ appName, desktopEntry, icon, count }] (the lock screen)
+    // per app, in list order: [{ appName, desktopEntry, icon, count, summary, body }], summary
+    // and body from its newest (the lock screen, Start's live tiles)
     Q_PROPERTY(QVariantList apps READ apps NOTIFY appsChanged)
 
 public:

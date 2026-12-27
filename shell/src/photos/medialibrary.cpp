@@ -5,11 +5,14 @@
 #include "camera/videorecorder.h"
 
 #include <QDateTime>
+#include <QDir>
 #include <QDebug>
 #include <QFile>
 #include <QFileInfo>
 #include <QLocale>
 #include <QStandardPaths>
+
+#include <algorithm>
 
 namespace ginna {
 
@@ -52,6 +55,25 @@ QString MediaLibrary::dateText(const QString &path)
     const QLocale locale;
     return locale.toString(time.date(), QLocale::LongFormat) + QStringLiteral(" ")
         + locale.toString(time.time(), QLocale::ShortFormat);
+}
+
+QList<QUrl> MediaLibrary::recent(int count)
+{
+    QFileInfoList files;
+    for (const QUrl &folder : {cameraRoll(), pictures()})
+        files += QDir(folder.toLocalFile()).entryInfoList(nameFilters(), QDir::Files);
+    std::sort(files.begin(), files.end(), [](const QFileInfo &a, const QFileInfo &b) {
+        return a.lastModified() > b.lastModified();
+    });
+    QList<QUrl> result;
+    for (const QFileInfo &file : std::as_const(files)) {
+        if (result.size() >= count)
+            break;
+        const QUrl url = thumbnail(file.absoluteFilePath());
+        if (!url.isEmpty() && !result.contains(url))
+            result.append(url);
+    }
+    return result;
 }
 
 bool MediaLibrary::remove(const QString &path)

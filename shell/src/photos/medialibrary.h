@@ -34,6 +34,9 @@ public:
     Q_INVOKABLE static QUrl thumbnail(const QString &path);
     // when it was taken, for the viewer: "Tuesday, December 24, 2026 6:10"
     Q_INVOKABLE static QString dateText(const QString &path);
+    // the newest pictures in the camera roll and Pictures, newest first (a video by its saved
+    // first frame), at most count of them: the Photos tile
+    Q_INVOKABLE static QList<QUrl> recent(int count);
     // delete a photo or video (and a video's thumbnail)
     Q_INVOKABLE static bool remove(const QString &path);
 };

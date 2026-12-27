@@ -3,13 +3,16 @@ import Ginna.Shell
 
 import "../style"
 import "../components"
+import "../components/live"
 
 // Start: pinned tiles packed into a grid of small units (Theme.tileColumns wide), scrolling
-// vertically. Launching plays the turnstile: tiles swing away around the left screen edge, the
+// vertically; live tiles turn their faces while Start is on screen. Launching plays the turnstile: tiles swing away around the left screen edge, the
 // tapped one last.
 Flickable {
     id: start
     property var pins: []                 // [{ appId, size }]
+    // Start is on screen: live tiles turn (nothing moves while it is covered or the screen is off)
+    property bool live: false
     signal launch(var app)
     signal pinMenu(var pin, int index)
     signal allApps()
@@ -64,6 +67,26 @@ Flickable {
         && Backgrounds.startImage != ""
         ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 1 - Backgrounds.tileTransparency)
         : Theme.accent
+
+    // ---- live tiles ----
+    // the built-in apps' live faces, by app id
+    Component { id: photosLive; PhotosLive {} }
+    Component { id: musicLive; MusicLive {} }
+    function liveContentFor(appId) {
+        switch (appId) {
+        case "apollo-photos.desktop": return photosLive
+        case "apollo-music.desktop": return musicLive
+        }
+        return null
+    }
+    // the app's entry in Notifications.apps, by its desktop file or else its name
+    function notificationFor(app, apps) {
+        for (const a of apps) {
+            if (a.desktopEntry ? a.desktopEntry === app.appId : (a.appName && a.appName === app.name))
+                return a
+        }
+        return null
+    }
 
     // turnstile
     property bool leaving: false
@@ -139,6 +162,9 @@ Flickable {
                 pictureOffset: Qt.point(grid.x + x, grid.y + y - start.contentY - start.pictureY)
                 label: app.name || modelData.appId
                 icon: app.icon || ""
+                liveContent: start.liveContentFor(modelData.appId)
+                notification: start.notificationFor(app, Notifications.apps)
+                live: start.live && !start.leaving && !start.hiddenForLock
 
                 onClicked: if (app.exec) start.launchWithTurnstile(app, index)
                 onHeld: start.pinMenu(modelData, index)
