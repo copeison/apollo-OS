@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="256" viewBox="0 0 960 256">
+  <!-- Apollo OS mark and wordmark (Selawik Light, lowercase). On black. -->
+  <rect width="960" height="256" fill="#000000"/>
+  <rect width="256" height="256" fill="#0050EF"/>
+  <g fill="none" stroke="#ffffff" stroke-width="18" stroke-linejoin="miter">
+    <path d="M 62 185 L 128 77 L 194 185"/>
+    <path d="M 100 185 L 128 139 L 156 185" opacity="0.55"/>
+  </g>
+  <text x="300" y="168" font-family="Selawik Light" font-weight="300" font-size="132" fill="#ffffff">apollo OS</text>
+</svg>

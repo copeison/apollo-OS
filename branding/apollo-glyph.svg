@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- Apollo OS mark without its tile: white, for any coloured background (the accent) -->
+  <g fill="none" stroke="#ffffff" stroke-width="18" stroke-linejoin="miter">
+    <path d="M 62 185 L 128 77 L 194 185"/>
+    <path d="M 100 185 L 128 139 L 156 185" opacity="0.55"/>
+  </g>
+</svg>

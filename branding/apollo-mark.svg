@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- Apollo OS mark: two rising chevrons (an A) on a cobalt tile -->
+  <rect width="256" height="256" fill="#0050EF"/>
+  <g fill="none" stroke="#ffffff" stroke-width="18" stroke-linejoin="miter">
+    <path d="M 62 185 L 128 77 L 194 185"/>
+    <path d="M 100 185 L 128 139 L 156 185" opacity="0.55"/>
+  </g>
+</svg>

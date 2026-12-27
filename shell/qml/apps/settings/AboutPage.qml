@@ -31,6 +31,29 @@ SettingsPage {
         }
     }
 
+    // the Apollo OS mark on the accent colour, and the name
+    Row {
+        spacing: 14
+        bottomPadding: 18
+        Rectangle {
+            width: 64
+            height: 64
+            color: Theme.accent
+            Image {
+                anchors.fill: parent
+                source: "../../icons/apollo.svg"
+                sourceSize: Qt.size(128, 128)
+            }
+        }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: "apollo OS"
+            color: Theme.foreground
+            font.family: Theme.fontLight
+            font.pixelSize: 40
+        }
+    }
+
     Fact { label: "Device"; value: SystemInfo.deviceName + " (" + SystemInfo.codename + ")" }
     Fact { label: "Software"; value: "Apollo OS, " + SystemInfo.osName }
     Fact { label: "Kernel"; value: "Linux " + SystemInfo.kernel }
