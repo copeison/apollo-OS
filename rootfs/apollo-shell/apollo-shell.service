@@ -1,5 +1,5 @@
 [Unit]
-Description=ginna shell (Wayland compositor + Windows Phone style UI)
+Description=Apollo OS shell (Wayland compositor + Windows Phone style UI)
 After=systemd-user-sessions.service getty-pre.target
 # the shell owns the power key (and the display: ginna-powerkey's fbdev blanking cannot work
 # while it is DRM master)
@@ -19,7 +19,7 @@ StandardOutput=journal
 StandardError=journal
 UtmpIdentifier=tty1
 UtmpMode=user
-ExecStart=/usr/bin/ginna-shell
+ExecStart=/usr/bin/apollo-shell
 Restart=always
 RestartSec=2
 

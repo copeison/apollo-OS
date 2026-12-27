@@ -13,7 +13,7 @@
 namespace ginna {
 
 // What unlocks the phone: nothing, a PIN or a password. Only a salted PBKDF2-SHA256 hash is kept
-// (~/.config/ginna/signin, mode 0600), separate from the Linux account's password. Checks run off
+// (~/.config/apollo/signin, mode 0600), separate from the Linux account's password. Checks run off
 // the UI thread; after too many wrong tries the next one has to wait. QML: the SignIn singleton
 // (import Ginna.Shell).
 class SignIn : public QObject

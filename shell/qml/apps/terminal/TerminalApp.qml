@@ -6,7 +6,7 @@ import "../../style"
 import "../../components"
 import "../files"
 
-// The Terminal (built in: exec "ginna:terminal"), listed only with Settings > For developers >
+// The Terminal (built in: exec "apollo:terminal"), listed only with Settings > For developers >
 // Terminal. Each session is the login shell, or an app that runs in a terminal (runCommand). Tap
 // for the keyboard; drag to look back; pinch for the text size. The key row has what the
 // on-screen keyboard lacks: Esc, Tab, Ctrl and Alt (for the next key), the arrows.

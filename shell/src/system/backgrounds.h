@@ -11,7 +11,7 @@ namespace ginna {
 
 // The Start and lock screen backgrounds, as Windows 10 Mobile has them (Settings >
 // Personalization). A chosen picture is copied, cropped to the screen and scaled down, into the
-// shell's data folder (~/.local/share/ginna/ginna-shell/backgrounds), so it stays when the
+// shell's data folder (~/.local/share/apollo/apollo-shell/backgrounds), so it stays when the
 // original goes. Start shows it as a full-screen image behind see-through tiles or as a tile
 // picture (seen only through the tiles); either way it moves a little as Start scrolls, so its
 // copy is a little taller than the screen.

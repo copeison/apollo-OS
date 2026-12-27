@@ -5,7 +5,7 @@ import Ginna.Shell
 import "../../style"
 import "../../components"
 
-// The Photos app (built in: exec "ginna:photos"): a pivot of the camera roll and the rest of
+// The Photos app (built in: exec "apollo:photos"): a pivot of the camera roll and the rest of
 // ~/Pictures as grids of thumbnails, newest first; a tap opens the photo or video full screen.
 Rectangle {
     id: app

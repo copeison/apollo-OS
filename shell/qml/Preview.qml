@@ -8,10 +8,10 @@ Window {
     height: 760
     visible: true
     color: "black"
-    title: "ginna-shell preview"
+    title: "apollo-shell preview"
     PhoneShell { id: shell; anchors.fill: parent }
 
-    // GINNA_SHELL_SNAPSHOT=file.png: save the window after start-up and quit
+    // APOLLO_SHELL_SNAPSHOT=file.png: save the window after start-up and quit
     Timer {
         running: Session.snapshotPath !== ""
         interval: 1500

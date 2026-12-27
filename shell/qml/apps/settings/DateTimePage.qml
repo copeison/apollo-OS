@@ -103,6 +103,6 @@ SettingsPage {
     Note {
         id: failed
         visible: false
-        text: "The clock could not be set (turn automatic time off; the phone user needs the polkit rule 50-ginna-settings.rules)."
+        text: "The clock could not be set (turn automatic time off; the phone user needs the polkit rule 50-apollo-settings.rules)."
     }
 }

@@ -6,7 +6,7 @@ import "../../style"
 import "../../components"
 import "../photos"
 
-// The Camera app (built in: exec "ginna:camera"): a 16:9 preview with pinch zoom, the shutter
+// The Camera app (built in: exec "apollo:camera"): a 16:9 preview with pinch zoom, the shutter
 // (a photo, or in video mode start/stop recording), photo/video mode, the front/back switch and
 // the newest photo or video, which opens the camera roll. The camera only runs while the app is
 // in the foreground (the shell sets foreground).

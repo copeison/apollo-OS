@@ -37,7 +37,7 @@ const QString graceKey = QStringLiteral("signin/graceMinutes");
 QString storePath()
 {
     return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
-        + QStringLiteral("/ginna/signin");
+        + QStringLiteral("/apollo/signin");
 }
 
 QByteArray derive(const QString &secret, const QByteArray &salt, int iterations)

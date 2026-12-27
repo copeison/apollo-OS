@@ -6,7 +6,7 @@ import Ginna.Shell
 
 import "compositor"
 
-// The phone: ginna-shell is the Wayland compositor. One output (the panel, at scale 2), xdg-shell
+// The phone: apollo-shell is the Wayland compositor. One output (the panel, at scale 2), xdg-shell
 // for apps; every toplevel is shown full size in the shell's app layer, above the keyboard.
 WaylandCompositor {
     id: compositor

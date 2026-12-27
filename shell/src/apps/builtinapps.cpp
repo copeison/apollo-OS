@@ -10,7 +10,7 @@ namespace {
 DesktopEntry builtin(const QString &name, const QString &title)
 {
     DesktopEntry entry;
-    entry.id = QStringLiteral("ginna-") + name + QStringLiteral(".desktop");
+    entry.id = QStringLiteral("apollo-") + name + QStringLiteral(".desktop");
     entry.name = title;
     entry.exec = QLatin1String(builtinExecScheme) + name;
     entry.iconPath = platform::qmlDirectory() + QStringLiteral("/icons/") + name + QStringLiteral(".svg");

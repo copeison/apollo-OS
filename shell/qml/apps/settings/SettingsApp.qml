@@ -3,7 +3,7 @@ import QtQuick.Controls
 
 import "../../style"
 
-// The Settings app (built in: exec "ginna:settings"). Pages are pushed on a stack; back() goes
+// The Settings app (built in: exec "apollo:settings"). Pages are pushed on a stack; back() goes
 // one page back and returns false on the home page (the shell then closes the app).
 Rectangle {
     id: app

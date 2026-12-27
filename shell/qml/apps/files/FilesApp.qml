@@ -7,7 +7,7 @@ import "../../components"
 import "../photos"
 import "format.js" as Format
 
-// The Files app (built in: exec "ginna:files"): the home folder (with Settings > For developers
+// The Files app (built in: exec "apollo:files"): the home folder (with Settings > For developers
 // > "Show system files", the whole file system) as a list with the path above it. Tap a folder
 // to go in, back to go up; tap a file to open it (photos and videos in the photo viewer, text
 // in a viewer, sounds in a player, anything else in its default app). Hold an item for its

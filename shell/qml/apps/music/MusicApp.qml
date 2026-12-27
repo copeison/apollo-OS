@@ -6,7 +6,7 @@ import "../../components"
 import "../files"
 import "music.js" as Music
 
-// The Music app (built in: exec "ginna:music"): the music on the phone (~/Music) or on a Jellyfin
+// The Music app (built in: exec "apollo:music"): the music on the phone (~/Music) or on a Jellyfin
 // server, as a pivot of artists, albums, songs and playlists. The title switches between the two.
 // Server songs stream when played; "save" keeps a song, album, playlist or artist on the phone.
 // Hold a song for its actions. Playing goes on with the app closed (MusicPlayer).

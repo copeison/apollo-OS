@@ -108,10 +108,10 @@ void NotificationServer::CloseNotification(uint id)
 QString NotificationServer::GetServerInformation(QString &vendor, QString &version,
                                                  QString &specVersion) const
 {
-    vendor = QStringLiteral("ginna");
+    vendor = QStringLiteral("Apollo OS");
     version = QCoreApplication::applicationVersion();
     specVersion = QStringLiteral("1.2");
-    return QStringLiteral("ginna-shell");
+    return QStringLiteral("apollo-shell");
 }
 
 } // namespace ginna

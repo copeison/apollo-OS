@@ -10,7 +10,7 @@ namespace ginna {
 
 // Date & time through systemd-timedated (org.freedesktop.timedate1 on the system bus): time zone,
 // automatic time (NTP), setting the clock. polkit lets the phone user do this
-// (rootfs/ginna-shell/50-ginna-settings.rules). QML: the TimeSettings singleton.
+// (rootfs/apollo-shell/50-apollo-settings.rules). QML: the TimeSettings singleton.
 class TimeSettings : public QObject
 {
     Q_OBJECT

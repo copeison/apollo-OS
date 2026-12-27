@@ -71,6 +71,11 @@ Rectangle {
         Theme.clock24 = timeSettings.clock24
         Theme.accentName = settings.accent
         try { pins = JSON.parse(settings.pins) } catch (e) { pins = [] }
+        // built-in apps were "ginna-<name>.desktop" before the rename to Apollo OS
+        if (pins.some(p => p.appId.startsWith("ginna-"))) {
+            pins = pins.map(p => ({ appId: p.appId.replace(/^ginna-/, "apollo-"), size: p.size }))
+            savePins()
+        }
         dropMissingPins()
         if (!pins.length) {
             // first run: pin the first few apps
@@ -94,8 +99,8 @@ Rectangle {
     function launch(app) {
         if (!app || !app.exec)
             return
-        if (app.exec.startsWith("ginna:")) {
-            openBuiltin(app.exec.slice(6))
+        if (app.exec.startsWith("apollo:")) {
+            openBuiltin(app.exec.slice(7))
             return
         }
         if (app.terminal) {
@@ -191,7 +196,7 @@ Rectangle {
             done()
     }
     function windowName(w) {
-        const app = AppModel.get(w.builtin ? "ginna-" + w.builtin + ".desktop" : w.toplevel.appId + ".desktop")
+        const app = AppModel.get(w.builtin ? "apollo-" + w.builtin + ".desktop" : w.toplevel.appId + ".desktop")
         return { name: app.name || (w.toplevel ? (w.toplevel.title || w.toplevel.appId) : w.builtin),
                  icon: app.icon || "" }
     }

@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: GPL-2.0-only
 /*
- * ginna-shell: the Windows Phone style shell of the ginna distro.
+ * apollo-shell: the Windows Phone style shell of Apollo OS.
  *
  * The shell is the Wayland compositor (QtWayland.Compositor, in QML). The C++ side only does
  * what QML cannot (apps/, launcher/) and is exposed as the Ginna.Shell QML module. The QML is
  * loaded from disk (platform::qmlDirectory()) so the UI can change without a rebuild.
  *
- *   ginna-shell            compositor on the phone (eglfs/KMS)
- *   ginna-shell --preview  UI only, in a 360x760 desktop window
+ *   apollo-shell            compositor on the phone (eglfs/KMS)
+ *   apollo-shell --preview  UI only, in a 360x760 desktop window
  */
 #include "platform/environment.h"
+#include "platform/migration.h"
 #include "platform/networkfactory.h"
 
 #include <QGuiApplication>
@@ -20,8 +21,9 @@ using namespace ginna;
 
 int main(int argc, char **argv)
 {
-    QGuiApplication::setApplicationName(QStringLiteral("ginna-shell"));
-    QGuiApplication::setOrganizationName(QStringLiteral("ginna"));
+    QGuiApplication::setApplicationName(QStringLiteral("apollo-shell"));
+    QGuiApplication::setOrganizationName(QStringLiteral("apollo"));
+    platform::migrateFromGinna();
 
     bool preview = false;
     for (int i = 1; i < argc; i++)
@@ -39,7 +41,7 @@ int main(int argc, char **argv)
     platform::NetworkFactory networkFactory;   // outlives the engine
     QQmlApplicationEngine engine;
     engine.setNetworkAccessManagerFactory(&networkFactory);
-    // our own QML modules, e.g. the keyboard style (QtQuick/VirtualKeyboard/Styles/ginna)
+    // our own QML modules, e.g. the keyboard style (QtQuick/VirtualKeyboard/Styles/apollo)
     engine.addImportPath(qmlDir + QStringLiteral("/import"));
     QObject::connect(
         &engine, &QQmlApplicationEngine::objectCreationFailed, &app,

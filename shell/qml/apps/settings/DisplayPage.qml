@@ -32,7 +32,7 @@ SettingsPage {
         visible: !Backlight.writable
         width: parent.width
         wrapMode: Text.Wrap
-        text: "The backlight cannot be changed: the video group needs write access (90-ginna-backlight.rules)."
+        text: "The backlight cannot be changed: the video group needs write access (90-apollo-backlight.rules)."
         color: Theme.subtle
         font.family: Theme.fontRegular
         font.pixelSize: Theme.fontCaption

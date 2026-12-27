@@ -8,7 +8,7 @@
 namespace ginna {
 
 // The panel backlight (/sys/class/backlight, the panel's DCS brightness). Writing needs the
-// video group (rootfs/ginna-shell/90-ginna-backlight.rules). QML: the Backlight singleton
+// video group (rootfs/apollo-shell/90-apollo-backlight.rules). QML: the Backlight singleton
 // (import Ginna.Shell).
 class Backlight : public QObject
 {

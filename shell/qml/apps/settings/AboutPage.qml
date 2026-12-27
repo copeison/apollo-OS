@@ -32,7 +32,7 @@ SettingsPage {
     }
 
     Fact { label: "Device"; value: SystemInfo.deviceName + " (" + SystemInfo.codename + ")" }
-    Fact { label: "Software"; value: "ginna, " + SystemInfo.osName }
+    Fact { label: "Software"; value: "Apollo OS, " + SystemInfo.osName }
     Fact { label: "Kernel"; value: "Linux " + SystemInfo.kernel }
     Fact { label: "Processor"; value: SystemInfo.processor }
     Fact { label: "Memory"; value: gigabytes(SystemInfo.memoryBytes) }

@@ -23,7 +23,7 @@ public:
     static bool previewRequested();
 
     bool previewMode() const { return m_previewMode; }
-    // GINNA_SHELL_SNAPSHOT: preview saves a PNG here after start-up and quits
+    // APOLLO_SHELL_SNAPSHOT: preview saves a PNG here after start-up and quits
     QString snapshotPath() const { return m_snapshotPath; }
 
 private:

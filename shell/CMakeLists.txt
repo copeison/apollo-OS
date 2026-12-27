@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(ginna-shell VERSION 0.1 LANGUAGES CXX)
+project(apollo-shell VERSION 0.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -22,19 +22,19 @@ pkg_check_modules(VTERM REQUIRED IMPORTED_TARGET vterm)
 # the Music app's tags and covers
 pkg_check_modules(TAGLIB REQUIRED IMPORTED_TARGET taglib>=2.0)
 
-qt_add_executable(ginna-shell
+qt_add_executable(apollo-shell
     src/main.cpp
     # raises two global versions Qt advertises too low; wl_global_create must be in the
     # dynamic symbol table to take the place of libwayland-server's
     src/compositor/globalversions.cpp
 )
-target_link_libraries(ginna-shell PRIVATE PkgConfig::WAYLAND_SERVER PkgConfig::PULSE PkgConfig::LIBCAMERA
+target_link_libraries(apollo-shell PRIVATE PkgConfig::WAYLAND_SERVER PkgConfig::PULSE PkgConfig::LIBCAMERA
     PkgConfig::VTERM PkgConfig::TAGLIB util ${CMAKE_DL_LIBS})
-target_link_options(ginna-shell PRIVATE "LINKER:--export-dynamic-symbol=wl_global_create")
+target_link_options(apollo-shell PRIVATE "LINKER:--export-dynamic-symbol=wl_global_create")
 
 # C++ types for the QML (import Ginna.Shell). The QML itself is installed as files and loaded
 # at run time (qml/), so it is not part of this module.
-qt_add_qml_module(ginna-shell
+qt_add_qml_module(apollo-shell
     URI Ginna.Shell
     VERSION 1.0
     SOURCES
@@ -46,6 +46,7 @@ qt_add_qml_module(ginna-shell
         src/session/power.h src/session/power.cpp
         src/platform/environment.h src/platform/environment.cpp
         src/platform/networkfactory.h src/platform/networkfactory.cpp
+        src/platform/migration.h src/platform/migration.cpp
         src/notifications/notification.h
         src/notifications/notificationserver.h src/notifications/notificationserver.cpp
         src/notifications/notificationmodel.h src/notifications/notificationmodel.cpp
@@ -91,14 +92,14 @@ qt_add_qml_module(ginna-shell
 
 # src/ for our own includes ("apps/appmodel.h"); the type folders because qmltyperegistrar includes
 # the QML type headers by file name
-target_include_directories(ginna-shell PRIVATE src src/apps src/launcher src/session
+target_include_directories(apollo-shell PRIVATE src src/apps src/launcher src/session
     src/notifications src/device src/system src/network src/audio src/security src/bluetooth
     src/camera src/photos src/files src/terminal src/music)
-target_link_libraries(ginna-shell PRIVATE Qt6::Gui Qt6::Qml Qt6::Quick Qt6::DBus Qt6::Network
+target_link_libraries(apollo-shell PRIVATE Qt6::Gui Qt6::Qml Qt6::Quick Qt6::DBus Qt6::Network
     Qt6::Multimedia
     Qt6::GuiPrivate)  # QPlatformScreen::setPowerState (Display)
-target_compile_options(ginna-shell PRIVATE -Wall -Wextra)
+target_compile_options(apollo-shell PRIVATE -Wall -Wextra)
 
 include(GNUInstallDirs)
-install(TARGETS ginna-shell RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(DIRECTORY qml/ DESTINATION ${CMAKE_INSTALL_DATADIR}/ginna-shell/qml)
+install(TARGETS apollo-shell RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(DIRECTORY qml/ DESTINATION ${CMAKE_INSTALL_DATADIR}/apollo-shell/qml)

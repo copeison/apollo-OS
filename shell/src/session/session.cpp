@@ -7,7 +7,7 @@ namespace ginna {
 
 Session::Session(QObject *parent)
     : QObject(parent), m_previewMode(previewRequested()),
-      m_snapshotPath(qEnvironmentVariable("GINNA_SHELL_SNAPSHOT"))
+      m_snapshotPath(qEnvironmentVariable("APOLLO_SHELL_SNAPSHOT"))
 {}
 
 bool Session::previewRequested()

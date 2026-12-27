@@ -26,6 +26,6 @@ SettingsPage {
     }
     Note {
         visible: page.failed
-        text: "That was not allowed: the phone user needs the polkit rule 50-ginna-settings.rules."
+        text: "That was not allowed: the phone user needs the polkit rule 50-apollo-settings.rules."
     }
 }

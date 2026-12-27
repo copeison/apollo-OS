@@ -14,8 +14,8 @@ constexpr const char *shellOnlyVariables[] = {
     "QT_QPA_PLATFORM",         "QT_QPA_EGLFS_INTEGRATION",
     "QT_QPA_EGLFS_HIDECURSOR", "QT_QPA_EGLFS_ALWAYS_SET_MODE",
     "QT_SCALE_FACTOR",         "QT_WAYLAND_CLIENT_BUFFER_INTEGRATION",
-    "QML_XHR_ALLOW_FILE_READ", "GINNA_SHELL_QML",
-    "GINNA_SHELL_SNAPSHOT",    "QT_IM_MODULE",
+    "QML_XHR_ALLOW_FILE_READ", "APOLLO_SHELL_QML",
+    "APOLLO_SHELL_SNAPSHOT",    "QT_IM_MODULE",
 };
 
 // the compositor's socket, for clients started by something other than the Launcher singleton

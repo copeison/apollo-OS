@@ -5,7 +5,7 @@ import QtQuick.VirtualKeyboard.Styles
 import "../../../../../style"
 import "../../../../../components"
 
-// The ginna keyboard style (QT_VIRTUALKEYBOARD_STYLE=ginna), Windows Phone look: flat dark keys
+// the Apollo keyboard style (QT_VIRTUALKEYBOARD_STYLE=apollo), Windows Phone look: flat dark keys
 // with thin gaps, lowercase Selawik, the accent colour for pressed keys, the key preview and the
 // selected word. Sizes are given for a 360 wide keyboard and follow scaleHint.
 KeyboardStyle {

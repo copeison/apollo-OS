@@ -126,8 +126,26 @@ Rectangle {
             height: 28
             property bool dragging: false
             property real dragValue: 0
-            readonly property real value: dragging ? dragValue
-                : (MusicPlayer.duration > 0 ? MusicPlayer.position / MusicPlayer.duration : 0)
+            // after a seek, where it was let go, until the player gets there (it answers late:
+            // without this the knob jumps back to the old place for a moment)
+            property real pendingValue: -1
+            readonly property real live: MusicPlayer.duration > 0
+                ? Math.max(0, Math.min(1, MusicPlayer.position / MusicPlayer.duration)) : 0
+            readonly property real value: dragging ? dragValue : pendingValue >= 0 ? pendingValue : live
+            Timer {
+                id: pendingTimer
+                interval: 1500
+                onTriggered: seek.pendingValue = -1
+            }
+            Connections {
+                target: MusicPlayer
+                function onPositionChanged() {
+                    if (seek.pendingValue >= 0 && MusicPlayer.duration > 0
+                            && Math.abs(MusicPlayer.position - seek.pendingValue * MusicPlayer.duration) < 1000)
+                        seek.pendingValue = -1
+                }
+                function onCurrentChanged() { seek.pendingValue = -1 }
+            }
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width
@@ -149,13 +167,20 @@ Rectangle {
             }
             MouseArea {
                 anchors.fill: parent
-                anchors.margins: -8
-                function valueAt(x) { return Math.max(0, Math.min(1, (x - 8) / seek.width)) }
-                onPressed: (m) => { seek.dragging = true; seek.dragValue = valueAt(m.x) }
+                anchors.topMargin: -10
+                anchors.bottomMargin: -10
+                preventStealing: true
+                function valueAt(x) { return Math.max(0, Math.min(1, x / seek.width)) }
+                onPressed: (m) => {
+                    seek.dragValue = valueAt(m.x)
+                    seek.dragging = true
+                }
                 onPositionChanged: (m) => seek.dragValue = valueAt(m.x)
                 onReleased: {
-                    MusicPlayer.seek(seek.dragValue * MusicPlayer.duration)
+                    seek.pendingValue = seek.dragValue
+                    pendingTimer.restart()
                     seek.dragging = false
+                    MusicPlayer.seek(seek.pendingValue * MusicPlayer.duration)
                 }
                 onCanceled: seek.dragging = false
             }

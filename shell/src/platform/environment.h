@@ -12,7 +12,7 @@ void applyPhoneDefaults();
 // Before QGuiApplication: settings needed in every mode.
 void applyCommonDefaults();
 
-// Directory with the QML (GINNA_SHELL_QML, default /usr/share/ginna-shell/qml).
+// Directory with the QML (APOLLO_SHELL_QML, default /usr/share/apollo-shell/qml).
 QString qmlDirectory();
 
 // Register the .ttf files in `dir` with the application (desktop preview without Selawik).

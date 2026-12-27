@@ -112,10 +112,10 @@ install -Dm644 "$ROOT/rootfs/networkmanager/50-ginna-network.rules" "$R/etc/polk
 install -d "$R/usr/share/fonts/selawik" "$R/usr/share/licenses/selawik"
 install -m644 "$ROOT"/dl/selawik/x/*.ttf "$R/usr/share/fonts/selawik/"
 install -m644 "$ROOT/dl/selawik/LICENSE.txt" "$R/usr/share/licenses/selawik/"
-# the shell service (the ginna-shell binary itself is built on the phone for now: tools/shell-deploy.sh)
-install -m644 "$ROOT/rootfs/ginna-shell/ginna-shell.service" "$R/etc/systemd/system/"
-install -Dm644 "$ROOT/rootfs/ginna-shell/90-ginna-backlight.rules" "$R/etc/udev/rules.d/90-ginna-backlight.rules"
-install -Dm644 "$ROOT/rootfs/ginna-shell/50-ginna-settings.rules" "$R/etc/polkit-1/rules.d/50-ginna-settings.rules"
+# the shell service (the apollo-shell binary itself is built on the phone for now: tools/shell-deploy.sh)
+install -m644 "$ROOT/rootfs/apollo-shell/apollo-shell.service" "$R/etc/systemd/system/"
+install -Dm644 "$ROOT/rootfs/apollo-shell/90-apollo-backlight.rules" "$R/etc/udev/rules.d/90-apollo-backlight.rules"
+install -Dm644 "$ROOT/rootfs/apollo-shell/50-apollo-settings.rules" "$R/etc/polkit-1/rules.d/50-apollo-settings.rules"
 # cameras: the dma-buf heap libcamera's software ISP allocates from, usable by the video group
 install -Dm644 "$ROOT/rootfs/camera/ginna-camera.conf" "$R/etc/modules-load.d/ginna-camera.conf"
 install -Dm644 "$ROOT/rootfs/camera/70-ginna-dma-heap.rules" "$R/etc/udev/rules.d/70-ginna-dma-heap.rules"

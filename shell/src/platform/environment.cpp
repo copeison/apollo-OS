@@ -38,7 +38,7 @@ void applyCommonDefaults()
 
 QString qmlDirectory()
 {
-    return qEnvironmentVariable("GINNA_SHELL_QML", QStringLiteral("/usr/share/ginna-shell/qml"));
+    return qEnvironmentVariable("APOLLO_SHELL_QML", QStringLiteral("/usr/share/apollo-shell/qml"));
 }
 
 void loadFontsFrom(const QString &dir)

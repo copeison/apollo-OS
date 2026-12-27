@@ -71,9 +71,9 @@ void Volume::connectToServer()
     if (m_context)
         return;
     pa_proplist *props = pa_proplist_new();
-    pa_proplist_sets(props, PA_PROP_APPLICATION_NAME, "ginna-shell");
-    pa_proplist_sets(props, PA_PROP_APPLICATION_ID, "ginna-shell");
-    m_context = pa_context_new_with_proplist(pa_threaded_mainloop_get_api(m_loop), "ginna-shell",
+    pa_proplist_sets(props, PA_PROP_APPLICATION_NAME, "apollo-shell");
+    pa_proplist_sets(props, PA_PROP_APPLICATION_ID, "apollo-shell");
+    m_context = pa_context_new_with_proplist(pa_threaded_mainloop_get_api(m_loop), "apollo-shell",
                                              props);
     pa_proplist_free(props);
     pa_context_set_state_callback(m_context, &Volume::contextState, this);

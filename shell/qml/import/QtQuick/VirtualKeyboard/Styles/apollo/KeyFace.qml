@@ -4,7 +4,7 @@ import Ginna.Shell
 
 import "../../../../../style"
 
-// One key of the ginna keyboard: a flat square face, lighter for letters than for function keys,
+// One key of the Apollo keyboard: a flat square face, lighter for letters than for function keys,
 // filled with the accent while pressed (or while lit, e.g. caps lock). The key's content (text or
 // glyph) goes inside; foreground is the colour it should use.
 KeyPanel {

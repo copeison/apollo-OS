@@ -30,7 +30,7 @@ namespace {
 const QString service = QStringLiteral("org.bluez");
 const QString adapterIface = QStringLiteral("org.bluez.Adapter1");
 const QString deviceIface = QStringLiteral("org.bluez.Device1");
-const QString agentPath = QStringLiteral("/org/ginna/bluetooth/agent");
+const QString agentPath = QStringLiteral("/org/apollo/bluetooth/agent");
 const QString enabledKey = QStringLiteral("bluetooth/enabled");
 
 QDBusConnection bus()
