@@ -10,6 +10,7 @@ Item {
     property color color: Theme.foreground
     property real stroke: 1.6
     property bool filled: false     // fill closed paths too (shift while shifted)
+    property bool sharp: false      // square ends and corners (the Apollo OS mark)
     implicitWidth: 24
     implicitHeight: 24
 
@@ -65,6 +66,10 @@ Item {
         palette: "M 12 3 A 9 9 0 1 0 12 21 Q 14 21 13.5 18.5 Q 13 16 15.5 16 L 18 16 Q 21 16 21 12 A 9 9 0 0 0 12 3 M 7.5 11 L 7.6 11 M 10 7.5 L 10.1 7.5 M 14.5 7.5 L 14.6 7.5",
         clock: "M 12 3 A 9 9 0 1 1 11.99 3 M 12 7 L 12 12 L 15.5 14",
         info: "M 12 3 A 9 9 0 1 1 11.99 3 M 12 11 L 12 17 M 12 7.5 L 12 7.6",
+        // the Apollo OS mark (branding/apollo-glyph.svg): the outer chevron, and the inner one
+        // (drawn dimmer over it, see NavBar)
+        apollo: "M 4.5 18.5 L 12 6 L 19.5 18.5",
+        apolloinner: "M 8.9 18.5 L 12 13.3 L 15.1 18.5",
         // music
         next: "M 5 5 L 15 12 L 5 19 Z M 19 5 L 19 19",
         previous: "M 19 5 L 9 12 L 19 19 Z M 5 5 L 5 19",
@@ -94,8 +99,8 @@ Item {
             strokeColor: g.color
             strokeWidth: g.stroke
             fillColor: g.filled ? g.color : "transparent"
-            capStyle: ShapePath.RoundCap
-            joinStyle: ShapePath.RoundJoin
+            capStyle: g.sharp ? ShapePath.FlatCap : ShapePath.RoundCap
+            joinStyle: g.sharp ? ShapePath.MiterJoin : ShapePath.RoundJoin
             PathSvg { path: g.paths[g.name] || "" }
         }
     }
