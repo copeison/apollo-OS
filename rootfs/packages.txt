@@ -39,6 +39,11 @@ bluez-utils
 libcamera
 libcamera-tools
 v4l-utils
+# building our patched libcamera (rootfs/libcamera) on the phone
+meson
+python-yaml
+python-jinja
+python-ply
 # the Camera app's videos and the Photos app's playback: Qt Multimedia on FFmpeg (x264, AAC)
 qt6-multimedia
 qt6-multimedia-ffmpeg

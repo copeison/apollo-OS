@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: CC0-1.0
-# libcamera software ISP tuning for the ginna's s5k5e9 (/usr/share/libcamera/ipa/simple)
+# libcamera software ISP tuning for the ginna's s5k5e9 (front) (/usr/share/libcamera/ipa/simple)
 %YAML 1.1
 ---
 version: 1
@@ -9,14 +9,35 @@ algorithms:
   - BlackLevel:
       blackLevel: 4096
   - Awb:
-  # not measured: a typical phone sensor matrix, for less washed-out colours. The GPU debayer
-  # (Adreno 506) applies it at no real cost.
+  # the colour matrices of the phone's own camera tuning (Qualcomm Chromatix, normal light),
+  # by colour temperature: horizon, A (incandescent), TL84, D50, D65, D75. The GPU debayer
+  # (Adreno 506) applies them at no real cost.
   - Ccm:
       ccms:
+        - ct: 2200
+          ccm: [ 1.610, -0.696,  0.085,
+                -0.430,  1.312,  0.119,
+                -0.472, -0.648,  2.120 ]
+        - ct: 2900
+          ccm: [ 1.598, -0.656,  0.058,
+                -0.273,  1.246,  0.027,
+                -0.164, -0.620,  1.783 ]
+        - ct: 3800
+          ccm: [ 1.602, -0.746,  0.143,
+                -0.186,  1.266, -0.080,
+                 0.000, -0.544,  1.544 ]
+        - ct: 5000
+          ccm: [ 1.602, -0.746,  0.143,
+                -0.186,  1.266, -0.080,
+                 0.000, -0.544,  1.544 ]
         - ct: 6500
-          ccm: [ 1.60, -0.40, -0.20,
-                -0.30,  1.50, -0.20,
-                -0.10, -0.50,  1.60 ]
+          ccm: [ 1.516, -0.543,  0.027,
+                -0.108,  1.170, -0.062,
+                 0.069, -0.500,  1.431 ]
+        - ct: 7500
+          ccm: [ 1.464, -0.484,  0.019,
+                -0.091,  1.210, -0.119,
+                 0.079, -0.464,  1.385 ]
   - Adjust:
   - Agc:
 ...

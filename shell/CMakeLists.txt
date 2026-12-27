@@ -46,6 +46,7 @@ qt_add_qml_module(apollo-shell
         src/session/power.h src/session/power.cpp
         src/platform/environment.h src/platform/environment.cpp
         src/platform/networkfactory.h src/platform/networkfactory.cpp
+        src/platform/screenshot.h src/platform/screenshot.cpp
         src/platform/migration.h src/platform/migration.cpp
         src/notifications/notification.h
         src/notifications/notificationserver.h src/notifications/notificationserver.cpp
@@ -77,6 +78,7 @@ qt_add_qml_module(apollo-shell
         src/bluetooth/bluetoothmanager.h src/bluetooth/bluetoothmanager.cpp
         src/camera/cameracontroller.h src/camera/cameracontroller.cpp
         src/camera/cameraview.h src/camera/cameraview.cpp
+        src/camera/focuscontroller.h src/camera/focuscontroller.cpp
         src/camera/videorecorder.h src/camera/videorecorder.cpp
         src/photos/medialibrary.h src/photos/medialibrary.cpp
         src/terminal/terminalsession.h src/terminal/terminalsession.cpp

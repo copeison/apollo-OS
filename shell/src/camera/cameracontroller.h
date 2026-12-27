@@ -5,6 +5,7 @@
 #include <QImage>
 #include <QMutex>
 #include <QObject>
+#include <QPointF>
 #include <QSize>
 #include <QString>
 #include <QTimer>
@@ -26,6 +27,7 @@ class Stream;
 
 namespace ginna {
 
+class FocusController;
 class VideoRecorder;
 
 // The phone's cameras through libcamera (the simple pipeline with its software ISP). The camera
@@ -64,6 +66,14 @@ class CameraController : public QObject
     // digital zoom, 1 to maxZoom
     Q_PROPERTY(qreal zoom READ zoom WRITE setZoom NOTIFY zoomChanged)
     Q_PROPERTY(qreal maxZoom READ maxZoom CONSTANT)
+    // autofocus (FocusController): the camera has a focus motor
+    Q_PROPERTY(bool canFocus READ canFocus NOTIFY focusChanged)
+    // 0 idle, 1 focusing, 2 focused, 3 found nothing sharp
+    Q_PROPERTY(int focusState READ focusState NOTIFY focusChanged)
+    // where it focuses, 0..1 across the frame (before rotation)
+    Q_PROPERTY(QPointF focusPoint READ focusPoint NOTIFY focusChanged)
+    // on a place someone tapped (not the middle)
+    Q_PROPERTY(bool focusSpot READ focusSpot NOTIFY focusChanged)
 
 public:
     explicit CameraController(QObject *parent = nullptr);
@@ -91,6 +101,13 @@ public:
     // the newest preview frame (any thread)
     QImage frame() const;
 
+    bool canFocus() const;
+    int focusState() const;
+    QPointF focusPoint() const;
+    bool focusSpot() const;
+    // focus on the place at x, y (0..1 across the frame, before rotation)
+    Q_INVOKABLE void focusAt(qreal x, qreal y);
+
     Q_INVOKABLE void capture();
     Q_INVOKABLE void startRecording();
     Q_INVOKABLE void stopRecording();
@@ -110,6 +127,7 @@ signals:
     void recordingChanged();
     void recordingTimeChanged();
     void zoomChanged();
+    void focusChanged();
     // a new preview frame (emitted on the Qt thread)
     void frameReady();
     // the shutter fired: the still frame is in
@@ -168,6 +186,9 @@ private:
     bool m_video = false;
     qreal m_zoom = 1;
     VideoRecorder *m_recorder = nullptr;
+    FocusController *m_focus = nullptr;
+    // the shutter was pressed while it was focusing: the photo is taken once it is done
+    bool m_captureWhenFocused = false;
     QFileSystemWatcher m_rollWatcher;
 };
 

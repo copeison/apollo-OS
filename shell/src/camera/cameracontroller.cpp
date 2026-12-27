@@ -3,6 +3,7 @@
 #include <libcamera/libcamera.h>
 
 #include "camera/cameracontroller.h"
+#include "camera/focuscontroller.h"
 #include "camera/videorecorder.h"
 
 #include <QDateTime>
@@ -23,9 +24,11 @@ namespace ginna {
 
 namespace {
 
-// the preview: 16:9, the back camera's binned 3840x2160 mode (its widest fast one); photos are
-// cropped to the same aspect ratio
-const libcamera::Size previewSize(1920, 1080);
+// the preview: 16:9, from the back camera's binned 1920x1080 mode (its widest fast one: 60 fps,
+// and a quarter of the full mode's pixels for the software ISP). The ISP's debayering takes a few
+// pixels off each edge, so asking for the whole 1920x1080 would pick the full 4208x3120 mode.
+// Photos are cropped to the same aspect ratio.
+const libcamera::Size previewSize(1904, 1072);
 // video mode: the preview is what is recorded, 720p (portrait 720x1280 once upright); the CPU
 // encodes it (x264)
 const libcamera::Size videoSize(1280, 720);
@@ -57,6 +60,21 @@ CameraController::CameraController(QObject *parent) : QObject(parent)
         setCapturing(false);
         emit failed(tr("Couldn't take the photo"));
         update();
+    });
+
+    m_focus = new FocusController(this);
+    connect(m_focus, &FocusController::pointChanged, this, &CameraController::focusChanged);
+    connect(m_focus, &FocusController::stateChanged, this, [this] {
+        emit focusChanged();
+        if (m_captureWhenFocused && m_focus->state() != FocusController::Scanning) {
+            m_captureWhenFocused = false;
+            capture();
+        }
+    });
+    // every preview frame is judged for sharpness while it focuses or watches the scene
+    connect(this, &CameraController::frameReady, this, [this] {
+        if (m_focus->isOpen())
+            m_focus->frame(frame());
     });
 
     m_recorder = new VideoRecorder(this);
@@ -217,7 +235,15 @@ bool CameraController::start(Mode mode)
             return false;
         }
         m_camera->requestCompleted.connect(this, &CameraController::requestCompleted);
-        m_rotation = m_camera->properties().get(properties::Rotation).value_or(0);
+        const int rotation = m_camera->properties().get(properties::Rotation).value_or(0);
+        if (rotation != m_rotation) {
+            // the front and back cameras turn differently, their frames may be the same size
+            m_rotation = rotation;
+            emit frameSizeChanged();
+        }
+        // its focus motor, held for as long as the camera is
+        if (m_focus->open(QString::fromStdString(m_camera->id())))
+            emit focusChanged();
     }
 
     const StreamRole role = mode == Mode::Preview ? StreamRole::Viewfinder : StreamRole::StillCapture;
@@ -317,7 +343,12 @@ void CameraController::stop()
 void CameraController::release()
 {
     m_stillTimeout.stop();
+    m_captureWhenFocused = false;
     stop();
+    if (m_focus->isOpen()) {
+        m_focus->close();
+        emit focusChanged();
+    }
     if (m_camera) {
         m_camera->requestCompleted.disconnect(this);
         m_camera->release();
@@ -428,10 +459,40 @@ void CameraController::stopRecording()
     m_recorder->stop();
 }
 
+bool CameraController::canFocus() const
+{
+    return m_focus->isOpen();
+}
+
+int CameraController::focusState() const
+{
+    return m_focus->state();
+}
+
+QPointF CameraController::focusPoint() const
+{
+    return m_focus->point();
+}
+
+bool CameraController::focusSpot() const
+{
+    return m_focus->isSpot();
+}
+
+void CameraController::focusAt(qreal x, qreal y)
+{
+    if (m_running && !m_capturing)
+        m_focus->focusAt(x, y);
+}
+
 void CameraController::capture()
 {
     if (!m_running || m_capturing || m_video)
         return;
+    if (m_focus->state() == FocusController::Scanning) {
+        m_captureWhenFocused = true;
+        return;
+    }
     setCapturing(true);
     stop();
     if (!start(Mode::Still)) {

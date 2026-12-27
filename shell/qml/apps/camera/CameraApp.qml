@@ -6,7 +6,8 @@ import "../../style"
 import "../../components"
 import "../photos"
 
-// The Camera app (built in: exec "apollo:camera"): a 16:9 preview with pinch zoom, the shutter
+// The Camera app (built in: exec "apollo:camera"): a 16:9 preview with pinch zoom and tap to
+// focus (on a camera with a focus motor), the shutter
 // (a photo, or in video mode start/stop recording), photo/video mode, the front/back switch and
 // the newest photo or video, which opens the camera roll. The camera only runs while the app is
 // in the foreground (the shell sets foreground).
@@ -95,6 +96,81 @@ Rectangle {
             onPinchUpdated: (pinch) => {
                 Camera.zoom = startZoom * pinch.scale
                 zoomLabel.show()
+            }
+
+            // tap to focus there: the tap is taken back through the preview's turn, zoom and
+            // mirror to a place on the frame
+            MouseArea {
+                anchors.fill: parent
+                enabled: Camera.canFocus && !Camera.capturing
+                onClicked: (mouse) => {
+                    const p = view.mapFromItem(this, mouse.x, mouse.y)
+                    if (p.x < 0 || p.y < 0 || p.x > view.width || p.y > view.height)
+                        return
+                    Camera.focusAt(p.x / view.width, p.y / view.height)
+                    focusBox.flash()
+                }
+            }
+        }
+
+        // where it focuses: brackets at the focus point while focusing, and briefly once done
+        Item {
+            id: focusBox
+            readonly property point at: Camera.canFocus
+                ? view.mapToItem(previewArea, Camera.focusPoint.x * view.width,
+                                 Camera.focusPoint.y * view.height)
+                : Qt.point(0, 0)
+            x: at.x - width / 2
+            y: at.y - height / 2
+            width: 72
+            height: 72
+            visible: Camera.canFocus && Camera.running
+            opacity: 0
+            readonly property color tint: Camera.focusState === 2 ? Theme.foreground
+                                        : Camera.focusState === 3 ? "#e51400" : "#ccffffff"
+            function flash() { opacity = 1; fadeOut.restart() }
+            Connections {
+                target: Camera
+                function onFocusChanged() {
+                    // a tap's focusing shows; the middle's own goes on unseen
+                    if (Camera.focusState === 1 && Camera.focusSpot)
+                        focusBox.flash()
+                    else if (Camera.focusState >= 2 && focusBox.opacity > 0)
+                        fadeOut.restart()
+                }
+            }
+            Timer {
+                id: fadeOut
+                interval: Camera.focusState === 1 ? 4000 : 900
+                onTriggered: focusBox.opacity = 0
+            }
+            Behavior on opacity { NumberAnimation { duration: Theme.durationNormal } }
+            scale: Camera.focusState === 1 ? 1.12 : 1
+            Behavior on scale { NumberAnimation { duration: Theme.durationNormal; easing.type: Easing.OutCubic } }
+
+            // four corners
+            Repeater {
+                model: 4
+                Item {
+                    required property int index
+                    id: corner
+                    readonly property bool onRight: index % 2 === 1
+                    readonly property bool onBottom: index >= 2
+                    x: onRight ? focusBox.width - 16 : 0
+                    y: onBottom ? focusBox.height - 16 : 0
+                    width: 16
+                    height: 16
+                    Rectangle {
+                        x: corner.onRight ? 14 : 0
+                        width: 2; height: 16
+                        color: focusBox.tint
+                    }
+                    Rectangle {
+                        y: corner.onBottom ? 14 : 0
+                        width: 16; height: 2
+                        color: focusBox.tint
+                    }
+                }
             }
         }
 
