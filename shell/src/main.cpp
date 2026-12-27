@@ -10,6 +10,7 @@
  *   ginna-shell --preview  UI only, in a 360x760 desktop window
  */
 #include "platform/environment.h"
+#include "platform/networkfactory.h"
 
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
@@ -35,7 +36,9 @@ int main(int argc, char **argv)
     const QString qmlDir = platform::qmlDirectory();
     platform::loadFontsFrom(qmlDir + QStringLiteral("/../fonts"));
 
+    platform::NetworkFactory networkFactory;   // outlives the engine
     QQmlApplicationEngine engine;
+    engine.setNetworkAccessManagerFactory(&networkFactory);
     // our own QML modules, e.g. the keyboard style (QtQuick/VirtualKeyboard/Styles/ginna)
     engine.addImportPath(qmlDir + QStringLiteral("/import"));
     QObject::connect(

@@ -240,6 +240,18 @@ Item {
         }
     }
 
+    // what the Music app is playing, at the top; it goes up with the sheet. After the lock's
+    // MouseArea, so its buttons take their taps.
+    MediaControls {
+        z: 1
+        x: Theme.pageMargin + 8
+        y: sheet.y + Theme.statusBarHeight + 20
+        width: parent.width - 2 * Theme.pageMargin - 16
+        height: implicitHeight
+        opacity: 1 - lock.lift * 2
+        visible: MusicPlayer.hasSong && !lock.asking
+    }
+
     Timer {
         interval: 1000
         running: lock.visible

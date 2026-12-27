@@ -8,6 +8,7 @@ Rectangle {
     property alias text: input.text
     property string placeholder: ""
     property alias inputMethodHints: input.inputMethodHints
+    property alias echoMode: input.echoMode
     readonly property bool typing: input.activeFocus
     signal accepted()
 

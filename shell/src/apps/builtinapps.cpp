@@ -23,6 +23,7 @@ QList<DesktopEntry> builtinApps()
 {
     return {builtin(QStringLiteral("camera"), QStringLiteral("Camera")),
             builtin(QStringLiteral("files"), QStringLiteral("Files")),
+            builtin(QStringLiteral("music"), QStringLiteral("Music")),
             builtin(QStringLiteral("photos"), QStringLiteral("Photos")),
             builtin(QStringLiteral("settings"), QStringLiteral("Settings")),
             builtin(QStringLiteral("terminal"), QStringLiteral("Terminal"))};

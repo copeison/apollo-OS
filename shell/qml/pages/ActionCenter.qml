@@ -159,9 +159,19 @@ Item {
             }
         }
 
+        // what the Music app is playing
+        MediaControls {
+            id: media
+            x: Theme.pageMargin
+            anchors.top: brightness.visible ? brightness.bottom : quickActions.bottom
+            anchors.topMargin: visible ? 8 : 0
+            width: center.width - 2 * Theme.pageMargin
+            height: implicitHeight
+        }
+
         Item {
             id: listHeader
-            anchors.top: brightness.visible ? brightness.bottom : quickActions.bottom
+            anchors.top: media.bottom
             anchors.topMargin: 16
             width: parent.width
             height: 32

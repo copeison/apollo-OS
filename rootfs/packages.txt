@@ -20,6 +20,8 @@ qt6-svg
 qt6-virtualkeyboard
 libvterm
 ttf-cascadia-code
+# the Music app's tags and covers
+taglib
 
 # sound: PipeWire (the shell's volume), ALSA tools for debugging
 alsa-utils

@@ -19,6 +19,8 @@ pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse)
 pkg_check_modules(LIBCAMERA REQUIRED IMPORTED_TARGET libcamera)
 # the Terminal's screen
 pkg_check_modules(VTERM REQUIRED IMPORTED_TARGET vterm)
+# the Music app's tags and covers
+pkg_check_modules(TAGLIB REQUIRED IMPORTED_TARGET taglib>=2.0)
 
 qt_add_executable(ginna-shell
     src/main.cpp
@@ -27,7 +29,7 @@ qt_add_executable(ginna-shell
     src/compositor/globalversions.cpp
 )
 target_link_libraries(ginna-shell PRIVATE PkgConfig::WAYLAND_SERVER PkgConfig::PULSE PkgConfig::LIBCAMERA
-    PkgConfig::VTERM util ${CMAKE_DL_LIBS})
+    PkgConfig::VTERM PkgConfig::TAGLIB util ${CMAKE_DL_LIBS})
 target_link_options(ginna-shell PRIVATE "LINKER:--export-dynamic-symbol=wl_global_create")
 
 # C++ types for the QML (import Ginna.Shell). The QML itself is installed as files and loaded
@@ -43,6 +45,7 @@ qt_add_qml_module(ginna-shell
         src/session/session.h src/session/session.cpp
         src/session/power.h src/session/power.cpp
         src/platform/environment.h src/platform/environment.cpp
+        src/platform/networkfactory.h src/platform/networkfactory.cpp
         src/notifications/notification.h
         src/notifications/notificationserver.h src/notifications/notificationserver.cpp
         src/notifications/notificationmodel.h src/notifications/notificationmodel.cpp
@@ -77,13 +80,20 @@ qt_add_qml_module(ginna-shell
         src/photos/medialibrary.h src/photos/medialibrary.cpp
         src/terminal/terminalsession.h src/terminal/terminalsession.cpp
         src/terminal/terminalview.h src/terminal/terminalview.cpp
+        src/music/track.h src/music/track.cpp
+        src/music/tagreader.h src/music/tagreader.cpp
+        src/music/musicscanner.h src/music/musicscanner.cpp
+        src/music/musiclibrary.h src/music/musiclibrary.cpp
+        src/music/musicplayer.h src/music/musicplayer.cpp
+        src/music/jellyfinclient.h src/music/jellyfinclient.cpp
+        src/music/jellyfindownloads.h src/music/jellyfindownloads.cpp
 )
 
 # src/ for our own includes ("apps/appmodel.h"); the type folders because qmltyperegistrar includes
 # the QML type headers by file name
 target_include_directories(ginna-shell PRIVATE src src/apps src/launcher src/session
     src/notifications src/device src/system src/network src/audio src/security src/bluetooth
-    src/camera src/photos src/files src/terminal)
+    src/camera src/photos src/files src/terminal src/music)
 target_link_libraries(ginna-shell PRIVATE Qt6::Gui Qt6::Qml Qt6::Quick Qt6::DBus Qt6::Network
     Qt6::Multimedia
     Qt6::GuiPrivate)  # QPlatformScreen::setPowerState (Display)
