@@ -31,9 +31,13 @@ Item {
     property bool draggable: false
     readonly property bool dragging: area.dragging
     signal dropped(point center)
+    // how far its parent has scrolled since the drag began: it stays under the finger
+    property real dragShift: 0
     // where its centre is while being dragged, in its parent's coordinates
     readonly property point dragCenter: Qt.point(area.startX + area.dx + width / 2,
-                                                 area.startY + area.dy + height / 2)
+                                                 area.startY + area.dy + dragShift + height / 2)
+    // the finger while dragging, in scene coordinates
+    readonly property point fingerScene: area.fingerScene
     readonly property int badge: notification ? notification.count : 0
     signal clicked()
     signal held()
@@ -249,7 +253,7 @@ Item {
             // place moves to as the others make room
             Translate {
                 x: area.dragging ? area.startX + area.dx - tile.x : 0
-                y: area.dragging ? area.startY + area.dy - tile.y : 0
+                y: area.dragging ? area.startY + area.dy + tile.dragShift - tile.y : 0
             },
             // tilt: rotate away from the press point
             Rotation {
@@ -273,6 +277,7 @@ Item {
         property bool dragging: false
         property bool moved: false              // dragged since the press: no click, no hold
         property point pressScene
+        property point fingerScene
         property real startX
         property real startY
         property real dx
@@ -299,6 +304,7 @@ Item {
             }
             dx = p.x - pressScene.x
             dy = p.y - pressScene.y
+            fingerScene = p
         }
         onReleased: {
             tilt.angle = 0

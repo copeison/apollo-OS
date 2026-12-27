@@ -113,6 +113,27 @@ Flickable {
     function endEditing() { editIndex = -1 }
     onLiveChanged: if (!live) endEditing()
     property bool tileDragging: false
+    // while dragging near Start's top or bottom edge it scrolls, faster nearer the edge
+    property real dragStartContentY: 0
+    property real dragFingerY: 0                  // in Start's (the viewport's) coordinates
+    Timer {
+        interval: 16
+        repeat: true
+        running: start.tileDragging
+        onTriggered: {
+            const zone = 64, fastest = 14
+            const y = start.dragFingerY
+            let speed = 0
+            if (y < zone)
+                speed = -fastest * Math.min(1, (zone - y) / zone)
+            else if (y > start.height - zone)
+                speed = fastest * Math.min(1, (y - start.height + zone) / zone)
+            if (speed === 0)
+                return
+            const bottom = Math.max(0, start.contentHeight - start.height)
+            start.contentY = Math.max(0, Math.min(bottom, start.contentY + speed))
+        }
+    }
 
     // dragging: the tiles make room as the dragged one goes over them
     property int lastHover: -1
@@ -272,7 +293,13 @@ Flickable {
                 Behavior on y { enabled: start.editing; NumberAnimation { duration: 200; easing.type: Theme.easing } }
                 onDragCenterChanged: if (dragging) start.dragOver(index, dragCenter)
                 onDropped: start.drop(index)
-                onDraggingChanged: start.tileDragging = dragging
+                dragShift: dragging ? start.contentY - start.dragStartContentY : 0
+                onDraggingChanged: {
+                    if (dragging)
+                        start.dragStartContentY = start.contentY
+                    start.tileDragging = dragging
+                }
+                onFingerSceneChanged: if (dragging) start.dragFingerY = start.mapFromItem(null, fingerScene.x, fingerScene.y).y
 
                 onClicked: {
                     if (start.editing)
