@@ -18,7 +18,7 @@ Rectangle {
     Settings {
         id: settings
         category: "start"
-        property string pins: ""            // JSON [{ appId, size }]
+        property string pins: ""            // JSON [{ appId, size, live }] (live: false = off)
         property string accent: "cobalt"
         property int tilesPerRow: 2
     }
@@ -60,7 +60,7 @@ Rectangle {
     function cycleSize(index) {
         const next = { medium: "wide", wide: "small", small: "medium" }
         const p = pins.slice()
-        p[index] = { appId: p[index].appId, size: next[p[index].size] || "medium" }
+        p[index] = Object.assign({}, p[index], { size: next[p[index].size] || "medium" })
         pins = p
         savePins()
     }
@@ -75,7 +75,7 @@ Rectangle {
         try { pins = JSON.parse(settings.pins) } catch (e) { pins = [] }
         // built-in apps were "ginna-<name>.desktop" before the rename to Apollo OS
         if (pins.some(p => p.appId.startsWith("ginna-"))) {
-            pins = pins.map(p => ({ appId: p.appId.replace(/^ginna-/, "apollo-"), size: p.size }))
+            pins = pins.map(p => Object.assign({}, p, { appId: p.appId.replace(/^ginna-/, "apollo-") }))
             savePins()
         }
         dropMissingPins()
@@ -282,6 +282,8 @@ Rectangle {
             actionCenter.close()
         else if (keyboardShown)
             Qt.inputMethod.hide()
+        else if (current < 0 && startScreen.editing)
+            startScreen.endEditing()
         else if (current >= 0 && windows[current].builtin) {
             if (!windows[current].item.back())
                 showStart()
@@ -307,9 +309,9 @@ Rectangle {
                 powerOff.hide()
                 return
             }
-            if (screenOffTimer.running) {
+            if (screenOffAnim.running) {
                 // pressed again while it was going off: stay on
-                screenOffTimer.stop()
+                shell.cancelScreenOff()
             } else if (Display.on) {
                 shell.screenOff()
             } else {
@@ -317,23 +319,48 @@ Rectangle {
             }
         }
     }
-    // lock, then turn the panel off once what closes with the lock (the keyboard, the action
-    // center, the status bar's shade) has finished moving: frames drawn after the panel is off
-    // all fail
+    // the screen fades to black (what closes with the lock, the keyboard and the action center,
+    // moves under it), locks under the black and then the panel goes off: frames drawn after
+    // the panel is off all fail
     function screenOff() {
-        shell.lock()
-        screenOffTimer.restart()
+        Qt.inputMethod.hide()
+        actionCenter.close()
+        screenOffAnim.restart()
     }
-    Timer {
-        id: screenOffTimer
-        interval: 350
-        onTriggered: Display.on = false
+    function cancelScreenOff() {
+        screenOffAnim.stop()
+        curtainIn.restart()
+    }
+    SequentialAnimation {
+        id: screenOffAnim
+        NumberAnimation {
+            target: curtain; property: "opacity"; to: 1
+            duration: 320; easing.type: Easing.InQuad
+        }
+        ScriptAction { script: shell.lock() }
+        // a frame or two for the lock screen under the black
+        PauseAnimation { duration: 80 }
+        ScriptAction { script: Display.on = false }
+    }
+    // on again: the black lifts quickly off the lock screen
+    NumberAnimation {
+        id: curtainIn
+        target: curtain; property: "opacity"; to: 0
+        duration: 150; easing.type: Easing.OutQuad
+    }
+    Connections {
+        target: Display
+        function onOnChanged() {
+            if (Display.on && !screenOffAnim.running && curtain.opacity > 0)
+                curtainIn.restart()
+        }
     }
     // held: slide down to power off (waking the screen for it)
     Connections {
         target: PowerKey
         function onLongPressed() {
-            screenOffTimer.stop()
+            if (screenOffAnim.running)
+                shell.cancelScreenOff()
             if (!Display.on)
                 Display.on = true
             Display.poke()
@@ -356,7 +383,7 @@ Rectangle {
     Connections {
         target: Display
         function onIdle() {
-            if (!screenOffTimer.running)
+            if (!screenOffAnim.running)
                 shell.screenOff()
         }
     }
@@ -499,6 +526,16 @@ Rectangle {
         }
         onLockedChanged: if (locked) shell.pendingNotification = null
     }
+    // black over everything as the screen goes off (screenOff); takes the touches meanwhile
+    Rectangle {
+        id: curtain
+        anchors.fill: parent
+        z: 20
+        color: "black"
+        opacity: 0
+        visible: opacity > 0
+        MouseArea { anchors.fill: parent }
+    }
     PowerOffOverlay {
         id: powerOff
         anchors.fill: parent
@@ -554,7 +591,7 @@ Rectangle {
             id: pager
             anchors.fill: parent
             anchors.bottomMargin: shell.keyboardSlideHeight
-            interactive: !startScreen.leaving && !appList.leaving
+            interactive: !startScreen.leaving && !appList.leaving && !startScreen.editing
             onCurrentIndexChanged: if (currentIndex === 0) appList.clearSearch()
 
             StartScreen {
@@ -563,7 +600,18 @@ Rectangle {
                 live: Display.on && !shell.locked && !shell.appShown && !switcher.shown
                       && !actionCenter.isOpen && pager.currentIndex === 0
                 onLaunch: (app) => shell.launch(app)
-                onPinMenu: (pin, index) => shell.cycleSize(index)
+                onUnpin: (index) => shell.togglePin(shell.pins[index].appId)
+                onResize: (index) => shell.cycleSize(index)
+                onReorder: (order) => {
+                    shell.pins = order.map(i => shell.pins[i])
+                    shell.savePins()
+                }
+                onSetLive: (index, on) => {
+                    const p = shell.pins.slice()
+                    p[index] = Object.assign({}, p[index], { live: on })
+                    shell.pins = p
+                    shell.savePins()
+                }
                 onAllApps: shell.showAllApps(false)
             }
             AppList {

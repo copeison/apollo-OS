@@ -25,6 +25,15 @@ Item {
     property Component liveContent: null
     property var notification: null         // { count, summary, body }: the app's newest
     property bool live: false               // Start is on screen: the faces may turn
+    property bool liveEnabled: true         // the live tile is on (Start's edit mode)
+    // Start's edit mode: it can be dragged to another place; dropped(point) with its centre,
+    // in its parent's coordinates
+    property bool draggable: false
+    readonly property bool dragging: area.dragging
+    signal dropped(point center)
+    // where its centre is while being dragged, in its parent's coordinates
+    readonly property point dragCenter: Qt.point(area.startX + area.dx + width / 2,
+                                                 area.startY + area.dy + height / 2)
     readonly property int badge: notification ? notification.count : 0
     signal clicked()
     signal held()
@@ -81,6 +90,7 @@ Item {
     }
 
     onSizeChanged: if (size === "small") reset()
+    onLiveEnabledChanged: if (!liveEnabled) reset()
     onHeightChanged: {
         if (slide.running) {
             slide.complete()
@@ -96,7 +106,7 @@ Item {
         // a little different for every tile, so they don't all turn at once
         interval: 5000 + Math.random() * 5000
         repeat: true
-        running: tile.live && tile.size !== "small"
+        running: tile.live && tile.liveEnabled && tile.size !== "small"
         onTriggered: {
             interval = 5000 + Math.random() * 5000
             tile.turn()
@@ -168,7 +178,7 @@ Item {
         Loader {
             id: content
             anchors.fill: parent
-            active: tile.liveContent !== null && tile.size !== "small"
+            active: tile.liveContent !== null && tile.size !== "small" && tile.liveEnabled
             sourceComponent: tile.liveContent
             onItemChanged: if (!item) tile.reset()
         }
@@ -176,7 +186,7 @@ Item {
         // the app's newest notification
         LiveFace {
             id: notificationFace
-            ready: tile.size !== "small" && tile.notification !== null
+            ready: tile.size !== "small" && tile.liveEnabled && tile.notification !== null
                    && ((tile.notification.summary || "") !== "" || (tile.notification.body || "") !== "")
             onReadyChanged: if (!ready && tile.current === notificationFace) tile.reset()
             Column {
@@ -234,15 +244,23 @@ Item {
             font.pixelSize: tile.size === "small" ? Theme.fontCaption - 1 : Theme.fontTile
         }
 
-        // tilt: rotate away from the press point
-        transform: Rotation {
-            id: tilt
-            origin.x: face.width / 2
-            origin.y: face.height / 2
-            axis { x: 0; y: 0; z: 0 }
-            angle: 0
-            Behavior on angle { NumberAnimation { duration: Theme.durationFast } }
-        }
+        transform: [
+            // dragged: it follows the finger from where it was picked up, wherever its own
+            // place moves to as the others make room
+            Translate {
+                x: area.dragging ? area.startX + area.dx - tile.x : 0
+                y: area.dragging ? area.startY + area.dy - tile.y : 0
+            },
+            // tilt: rotate away from the press point
+            Rotation {
+                id: tilt
+                origin.x: face.width / 2
+                origin.y: face.height / 2
+                axis { x: 0; y: 0; z: 0 }
+                angle: 0
+                Behavior on angle { NumberAnimation { duration: Theme.durationFast } }
+            }
+        ]
         scale: area.pressed ? 0.97 : 1
         Behavior on scale { NumberAnimation { duration: Theme.durationFast } }
     }
@@ -250,14 +268,55 @@ Item {
     MouseArea {
         id: area
         anchors.fill: parent
+        preventStealing: tile.draggable
+        // dragging (in scene coordinates, which don't move with the tile)
+        property bool dragging: false
+        property bool moved: false              // dragged since the press: no click, no hold
+        property point pressScene
+        property real startX
+        property real startY
+        property real dx
+        property real dy
         onPressed: (m) => {
+            pressScene = mapToItem(null, m.x, m.y)
+            moved = false
             const dx = (m.x - width / 2) / (width / 2), dy = (m.y - height / 2) / (height / 2)
             tilt.axis.x = -dy; tilt.axis.y = dx
-            tilt.angle = 10 * Math.min(1, Math.sqrt(dx * dx + dy * dy))
+            tilt.angle = tile.draggable ? 0 : 10 * Math.min(1, Math.sqrt(dx * dx + dy * dy))
         }
-        onReleased: tilt.angle = 0
-        onCanceled: tilt.angle = 0
-        onClicked: tile.clicked()
-        onPressAndHold: tile.held()
+        onPositionChanged: (m) => {
+            if (!tile.draggable)
+                return
+            const p = mapToItem(null, m.x, m.y)
+            if (!dragging) {
+                if (Math.abs(p.x - pressScene.x) < 8 && Math.abs(p.y - pressScene.y) < 8)
+                    return
+                startX = tile.x
+                startY = tile.y
+                tilt.angle = 0
+                dragging = true
+                moved = true
+            }
+            dx = p.x - pressScene.x
+            dy = p.y - pressScene.y
+        }
+        onReleased: {
+            tilt.angle = 0
+            if (dragging) {
+                const c = tile.dragCenter
+                dragging = false
+                tile.dropped(c)
+            }
+        }
+        onCanceled: {
+            tilt.angle = 0
+            if (dragging) {
+                const c = tile.dragCenter
+                dragging = false
+                tile.dropped(c)
+            }
+        }
+        onClicked: if (!moved) tile.clicked()
+        onPressAndHold: if (!moved) tile.held()
     }
 }
